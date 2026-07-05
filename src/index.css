@@ -1,0 +1,264 @@
+@import "tailwindcss";
+
+@theme {
+  --color-darkBg: #0a0a0a;
+  --color-darkSecondary: #161616;
+  --color-primaryAccent: #FF6A00;
+  --color-glowAccent: #FF7B1A;
+  --color-softCyan: #FF8C32;
+  
+  --shadow-glow-cyan: 0 10px 30px rgba(0, 0, 0, 0.3);
+  --shadow-glow-cyan-lg: 0 20px 40px rgba(0, 0, 0, 0.5);
+  --shadow-glass-card: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+
+  --animate-pulse-slow: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-float-slow: float-anim 6s ease-in-out infinite;
+  --animate-float-medium: float-anim 4s ease-in-out infinite;
+  --animate-float-fast: float-anim 3s ease-in-out infinite;
+  --animate-glow-pulse: glow-pulse-anim 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes float-anim {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(0.5deg); }
+}
+
+@keyframes glow-pulse-anim {
+  0% { box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); border-color: rgba(255, 255, 255, 0.05); }
+  100% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); border-color: rgba(255, 255, 255, 0.15); }
+}
+
+@layer base {
+  body {
+    background-color: #0a0a0a;
+    background-image: 
+      radial-gradient(at 0% 0%, rgba(20, 20, 20, 0.9) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(255, 106, 0, 0.03) 0px, transparent 40%),
+      radial-gradient(at 50% 100%, rgba(15, 15, 15, 0.9) 0px, transparent 50%);
+    background-attachment: fixed;
+    color: #FFFFFF;
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Sora', 'Montserrat', sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  /* Custom Premium Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0a0a0a;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #222222;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #FF6A00;
+  }
+}
+
+/* Glassmorphism System Specs with Premium borders */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.02);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 20px;
+}
+
+.glass-panel-hover {
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-panel-hover:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+  transform: translateY(-4px);
+}
+
+.neon-text-glow {
+  text-shadow: none;
+}
+
+.neon-text-glow-accent {
+  text-shadow: none;
+}
+
+.neon-border-glow {
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+.neon-border-glow-hover {
+  transition: all 0.3s ease-in-out;
+}
+
+.neon-border-glow-hover:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* Watermark Overlay Styles */
+.watermark-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.watermark-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+/* Lenis scroll setup */
+html.lenis, html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overflow: clip;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* Custom cursor hide default only when active */
+@media (pointer: fine) {
+  .custom-cursor-active {
+    cursor: none;
+  }
+  .custom-cursor-active a, 
+  .custom-cursor-active button, 
+  .custom-cursor-active select, 
+  .custom-cursor-active input,
+  .custom-cursor-active [role="button"],
+  .custom-cursor-active input[type="file"]::file-selector-button {
+    cursor: none;
+  }
+}
+
+/* Global scroll behavior */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Swiper Custom Pagination & Navigation styles */
+.testimonial-swiper .swiper-pagination {
+  bottom: 0px !important;
+}
+
+.testimonial-swiper .swiper-pagination-bullet {
+  background: rgba(255, 255, 255, 0.25) !important;
+  opacity: 1 !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 8px !important;
+  height: 8px !important;
+}
+
+.testimonial-swiper .swiper-pagination-bullet-active {
+  background: #FF6A00 !important;
+  width: 22px !important;
+  border-radius: 4px !important;
+  box-shadow: 0 0 8px rgba(255, 106, 0, 0.8) !important;
+}
+
+/* Custom Swiper navigation arrows */
+.testimonial-swiper-btn {
+  background: rgba(10, 10, 10, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.testimonial-swiper-btn:hover {
+  border-color: rgba(255, 106, 0, 0.4);
+  background: rgba(22, 22, 22, 0.95);
+  box-shadow: 0 0 15px rgba(255, 106, 0, 0.15);
+  transform: scale(1.08);
+}
+
+.testimonial-swiper-btn:active {
+  transform: scale(0.95);
+}
+
+.testimonial-swiper-btn:disabled {
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+/* Global Reset to prevent horizontal scroll and ensure full layout centering */
+html, body, #root {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Continuous Marquee Slider */
+@keyframes marquee-left {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-33.3333%, 0, 0); }
+}
+
+@keyframes marquee-right {
+  0% { transform: translate3d(-33.3333%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.animate-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: marquee-left 35s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-right {
+  display: flex;
+  width: max-content;
+  animation: marquee-right 35s linear infinite;
+  will-change: transform;
+}
+
+/* CSS Grid Background (Replacing Canvas-based RippleGrid) */
+.css-grid-bg {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 106, 0, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 106, 0, 0.04) 1px, transparent 1px);
+  mask-image: radial-gradient(circle at 50% 50%, black 50%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, black 50%, transparent 100%);
+}
+
+/* High performance hover borders */
+.marquee-card-wrapper {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.marquee-card-wrapper:hover {
+  border-color: rgba(255, 106, 0, 0.45);
+  box-shadow: 0 0 25px rgba(255, 106, 0, 0.18);
+  transform: scale(1.02);
+}
