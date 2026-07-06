@@ -2,18 +2,17 @@ import React, { useState } from 'react';
 import { ReactCompareSlider, ReactCompareSliderImage } from 'react-compare-slider';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export default function BeforeAfter({ portfolioItems = [] }) {
+export default function BeforeAfter({ portfolioItems = [], services = [] }) {
   const [activeCategory, setActiveCategory] = useState('all');
 
-  const categories = [
-    { name: "All Work", id: "all" },
-    { name: "Background Removal", id: "background-remove" },
-    { name: "Photo Restoration", id: "old-photo-restore" },
-    { name: "Family Photo Editing", id: "family-edit" },
-    { name: "Object Removal", id: "object-remove" },
-    { name: "Passport Photos", id: "passport-photos" },
-    { name: "Product Ads / Resumes", id: "promo-doc" }
-  ];
+  const categories = services.length > 0
+    ? [ { name: "All Work", id: "all" }, ...services.map(s => ({ name: s.title, id: s.id })) ]
+    : [
+        { name: "All Work", id: "all" },
+        { name: "Background Removal", id: "background-remove" },
+        { name: "Photo Restoration", id: "old-photo-restore" },
+        { name: "Object Removal", id: "object-remove" }
+      ];
 
   // Fallback items if portfolioItems is empty
   const defaultShowcases = [
@@ -48,12 +47,14 @@ export default function BeforeAfter({ portfolioItems = [] }) {
   const filteredItems = itemsToUse.filter(item => {
     if (!item.beforeImage || !item.afterImage) return false;
     if (activeCategory === 'all') return true;
-    if (activeCategory === 'background-remove') {
-      return item.category === 'background-remove' || item.category === 'background-replace';
+    
+    // If services list is empty, handle static default showcases mappings
+    if (services.length === 0) {
+      if (activeCategory === 'background-remove') {
+        return item.category === 'background-remove' || item.category === 'background-replace';
+      }
     }
-    if (activeCategory === 'promo-doc') {
-      return item.category === 'product-ads' || item.category === 'resume-design' || item.category === 'document-editing' || item.category === 'social-media-designs';
-    }
+    
     return item.category === activeCategory;
   });
 

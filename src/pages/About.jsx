@@ -83,13 +83,13 @@ export default function About({ onOpenOrder }) {
               About Studio
             </span>
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-none text-white">
-              About EditVerse <span className="text-primaryAccent">Studio</span>
+              About MyPhoto<span className="text-primaryAccent">Fix</span>
             </h1>
             <p className="text-base sm:text-lg text-textSecondary font-light leading-relaxed max-w-xl">
               "Transforming memories, photographs, and ideas into meaningful digital masterpieces."
             </p>
             <p className="text-xs sm:text-sm text-textSecondary/80 font-light leading-relaxed max-w-xl">
-              Every photo tells a story. Every design carries a purpose. EditVerse Studio was created with one mission — to bring memories back to life and help individuals and businesses present themselves beautifully through professional editing and digital design.
+              Every photo tells a story. Every design carries a purpose. MyPhotoFix was created with one mission — to bring memories back to life and help individuals and businesses present themselves beautifully through professional editing and digital design.
             </p>
             <div className="flex flex-wrap gap-4 mt-2">
               <Link
@@ -128,16 +128,15 @@ export default function About({ onOpenOrder }) {
             <motion.div
               whileHover={{ scale: 1.03 }}
               transition={{ type: "spring", stiffness: 100, damping: 15 }}
-              className="w-48 h-48 sm:w-52 sm:h-52 rounded-full border border-primaryAccent/30 bg-darkBg/90 backdrop-blur-xl relative flex items-center justify-center shadow-[0_0_40px_rgba(255,122,0,0.12),_inset_0_0_20px_rgba(255,122,0,0.05)] cursor-pointer group"
+              className="w-48 h-48 sm:w-52 sm:h-52 rounded-full border border-primaryAccent/30 bg-darkBg/90 backdrop-blur-xl relative flex items-center justify-center shadow-[0_0_40px_rgba(255,122,0,0.12),_inset_0_0_20px_rgba(255,122,0,0.05)] cursor-pointer group overflow-hidden"
             >
-              <div className="absolute inset-2 rounded-full bg-gradient-to-tr from-primaryAccent/5 to-transparent border border-white/5" />
-              
-              <div className="flex flex-col items-center justify-center text-center opacity-40 group-hover:opacity-60 transition-opacity">
-                <span className="text-[10px] uppercase tracking-[0.3em] text-primaryAccent font-black font-mono">EDITVERSE</span>
-                <span className="text-[9px] uppercase tracking-[0.2em] text-white/50 mt-1">STUDIO</span>
-              </div>
-              
-              <div className="absolute inset-0 rounded-full border border-white/5 group-hover:border-primaryAccent/20 transition-colors" />
+              <img 
+                src="/logo.jpg" 
+                alt="MyPhotoFix logo" 
+                className="w-full h-full object-cover rounded-full opacity-90 group-hover:scale-105 group-hover:opacity-100 transition-all duration-500"
+              />
+              <div className="absolute inset-0 rounded-full border-[3px] border-darkBg/80" />
+              <div className="absolute inset-0 rounded-full border border-white/10 group-hover:border-primaryAccent/35 transition-colors" />
             </motion.div>
 
             {/* Floating particles */}
@@ -183,10 +182,10 @@ export default function About({ onOpenOrder }) {
               Story
             </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight font-sans">
-              The Story Behind EditVerse Studio
+              The Story Behind MyPhotoFix
             </h2>
             <p className="text-sm sm:text-base text-textSecondary font-light leading-relaxed">
-              What started as a passion for photo editing slowly evolved into a professional creative studio. Over time, EditVerse Studio has helped clients restore precious memories, create stunning digital designs, prepare professional documents, and build strong visual identities.
+              What started as a passion for photo editing slowly evolved into a professional creative studio. Over time, MyPhotoFix has helped clients restore precious memories, create stunning digital designs, prepare professional documents, and build strong visual identities.
             </p>
             <p className="text-xs sm:text-sm text-textSecondary/80 font-light leading-relaxed mt-2">
               Every project is handled personally with care, creativity, and attention to detail. We do not compromise on visual execution, and we treat every client's memory or visual concept as a piece of digital art.

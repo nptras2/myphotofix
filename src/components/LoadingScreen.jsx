@@ -28,13 +28,17 @@ export default function LoadingScreen({ isLoading }) {
               initial={{ scale: 0.8, opacity: 0, rotate: -15 }}
               animate={{ scale: 1, opacity: 1, rotate: 0 }}
               transition={{ duration: 1, ease: 'easeOut' }}
-              className="w-24 h-24 rounded-2xl border border-primaryAccent/30 flex items-center justify-center relative mb-6 shadow-glow-cyan"
+              className="w-24 h-24 rounded-2xl border border-primaryAccent/30 flex items-center justify-center relative mb-6 shadow-glow-cyan overflow-hidden"
             >
               {/* Spinning outer rings */}
               <div className="absolute -inset-2 rounded-3xl border border-glowAccent/10 border-t-glowAccent/60 border-b-glowAccent/60 animate-spin duration-3000"></div>
               <div className="absolute inset-0 rounded-2xl border-t-2 border-r-2 border-primaryAccent animate-spin duration-1000"></div>
               
-              <span className="text-3xl font-black text-primaryAccent tracking-wider neon-text-glow font-sans">EV</span>
+              <img 
+                src="/logo.jpg" 
+                alt="MyPhotoFix Logo" 
+                className="w-full h-full rounded-2xl object-cover border border-primaryAccent/25"
+              />
             </motion.div>
             
             <motion.h1
@@ -43,7 +47,7 @@ export default function LoadingScreen({ isLoading }) {
               transition={{ delay: 0.4, duration: 0.8 }}
               className="text-4xl font-extrabold tracking-widest text-white uppercase neon-text-glow font-sans"
             >
-              EditVerse <span className="text-primaryAccent font-light">Studio</span>
+              MyPhoto<span className="text-primaryAccent font-light">Fix</span>
             </motion.h1>
 
             <motion.p

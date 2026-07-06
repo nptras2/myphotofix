@@ -50,11 +50,13 @@ export default function Navbar({ onOpenOrder }) {
           onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })}
           className="flex items-center gap-2.5 group shrink-0"
         >
-          <span className="w-10 h-10 rounded-xl bg-gradient-to-r from-primaryAccent to-glowAccent flex items-center justify-center text-darkBg font-black text-lg shadow-sm">
-            EV
-          </span>
+          <img 
+            src="/logo.jpg" 
+            alt="MyPhotoFix Logo" 
+            className="w-10 h-10 rounded-xl border border-primaryAccent/35 object-cover shadow-[0_0_12px_rgba(255,106,0,0.25)] group-hover:border-primaryAccent transition-all duration-300"
+          />
           <span className="text-lg font-extrabold tracking-wider text-white">
-            EditVerse <span className="text-primaryAccent">Studio</span>
+            MyPhoto<span className="text-primaryAccent">Fix</span>
           </span>
         </Link>
 
@@ -83,13 +85,6 @@ export default function Navbar({ onOpenOrder }) {
 
         {/* Right Side: Action CTA */}
         <div className="hidden lg:flex items-center gap-6 shrink-0">
-          <Link 
-            to="/admin" 
-            className="text-[11px] uppercase font-bold tracking-widest text-white/40 hover:text-primaryAccent transition-colors"
-          >
-            Admin
-          </Link>
-          
           <a
             href="tel:+919100920018"
             className="flex items-center gap-1.5 text-[10px] sm:text-[11px] uppercase font-black tracking-wider text-white hover:text-primaryAccent transition-all duration-300 cursor-pointer font-mono px-3.5 py-1.5 border border-primaryAccent/15 bg-primaryAccent/5 rounded-full shadow-[0_0_12px_rgba(255,106,0,0.12)] hover:border-primaryAccent/40 hover:shadow-[0_0_16px_rgba(255,106,0,0.25)]"
@@ -101,13 +96,6 @@ export default function Navbar({ onOpenOrder }) {
 
         {/* Mobile Toggle Trigger */}
         <div className="flex items-center gap-4 lg:hidden">
-          <Link 
-            to="/admin" 
-            className="text-[10px] uppercase font-bold tracking-widest text-white/40 hover:text-primaryAccent transition-colors"
-          >
-            Admin
-          </Link>
-          
           <button
             onClick={() => setIsOpen(!isOpen)}
             className="text-textSecondary hover:text-primaryAccent p-2 rounded-xl hover:bg-white/5 transition-colors focus:outline-none"

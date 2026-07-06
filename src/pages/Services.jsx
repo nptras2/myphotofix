@@ -69,7 +69,7 @@ export default function Services({ services = [], onOpenOrder }) {
           {services.map((service, idx) => {
             const LucideIcon = Icons[service.icon] || Icons.HelpCircle;
             const fallbackImage = "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=400&auto=format&fit=crop";
-            const imageUrl = serviceImages[service.id] || fallbackImage;
+            const imageUrl = service.image || fallbackImage;
 
             return (
               <motion.div

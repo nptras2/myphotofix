@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { ReactCompareSlider, ReactCompareSliderImage } from 'react-compare-slider';
 import { ChevronRight, ArrowLeft, Check, HelpCircle, PhoneCall } from 'lucide-react';
 
-export default function ServiceDetails({ services, onOpenOrder }) {
+export default function ServiceDetails({ services, portfolioItems = [], onOpenOrder }) {
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -20,41 +20,47 @@ export default function ServiceDetails({ services, onOpenOrder }) {
 
   if (!service) return null;
 
+  // Filter comparison works from portfolio matching this service id
+  const comparisons = portfolioItems.filter(
+    item => item.category === service.id && item.beforeImage && item.afterImage
+  );
+  const mainComparison = comparisons[0] || null;
+
   // JSON-LD Structured Data for Google Rich Snippets
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Product",
     "name": `${service.title} Services`,
     "description": service.description,
-    "image": service.beforeAfter?.[0]?.after || "https://images.unsplash.com/photo-1542291026-7eec264c27ff",
+    "image": service.image || "https://images.unsplash.com/photo-1542291026-7eec264c27ff",
     "offers": {
       "@type": "Offer",
-      "price": service.pricing.replace(/\D/g, "") || "499",
+      "price": service.pricing?.replace(/\D/g, "") || "99",
       "priceCurrency": "INR",
       "availability": "https://schema.org/InStock",
       "seller": {
         "@type": "LocalBusiness",
-        "name": "EditVerse Studio"
+        "name": "MyPhotoFix"
       }
     }
   };
 
-  const pageUrl = `https://editverse.in/services/${service.id}`;
+  const pageUrl = `https://myphotofix.in/services/${service.id}`;
 
   return (
     <div className="min-h-screen pt-28 pb-16 bg-darkBg text-white px-4 sm:px-6 lg:px-8 font-sans relative">
       {/* Helmet SEO Tags */}
       <Helmet>
-        <title>{`${service.title} | EditVerse Studio`}</title>
+        <title>{`${service.title} | MyPhotoFix`}</title>
         <meta name="description" content={`Professional ${service.title} services. ${service.description} Express delivery, high-quality. Order now via WhatsApp!`} />
         <link rel="canonical" href={pageUrl} />
         
         {/* Open Graph Tags */}
         <meta property="og:type" content="product" />
-        <meta property="og:title" content={`${service.title} | EditVerse Studio`} />
+        <meta property="og:title" content={`${service.title} | MyPhotoFix`} />
         <meta property="og:description" content={service.description} />
         <meta property="og:url" content={pageUrl} />
-        <meta property="og:image" content={service.beforeAfter?.[0]?.after || ""} />
+        <meta property="og:image" content={service.image || ""} />
 
         {/* Structured Data Script */}
         <script type="application/ld+json">
@@ -87,34 +93,35 @@ export default function ServiceDetails({ services, onOpenOrder }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mt-4">
           
           {/* Left Column: Descriptions & Details */}
-          <div className="lg:col-span-6 flex flex-col gap-6 text-left">
+          <div className={mainComparison ? "lg:col-span-6 flex flex-col gap-6 text-left" : "lg:col-span-12 flex flex-col gap-6 text-left"}>
             <div>
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight font-sans">
                 {service.title}
               </h1>
             </div>
 
-
             <p className="text-sm sm:text-base text-textSecondary leading-relaxed font-light">
               {service.details}
             </p>
 
             {/* Deliverables Checklist */}
-            <div className="flex flex-col gap-3 mt-2 bg-darkSecondary/10 border border-white/5 rounded-2xl p-6 glass-panel">
-              <h3 className="text-xs font-black uppercase tracking-widest text-white border-b border-white/5 pb-2.5">
-                What's Included
-              </h3>
-              <ul className="flex flex-col gap-3 text-xs text-textSecondary">
-                {service.bullets?.map((bullet, index) => (
-                  <li key={index} className="flex items-start gap-2.5 leading-normal">
-                    <span className="w-5 h-5 rounded-md border border-primaryAccent/30 bg-darkSecondary flex items-center justify-center text-primaryAccent shrink-0 mt-0.5">
-                      <Check size={11} strokeWidth={3} />
-                    </span>
-                    <span>{bullet}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {service.bullets && service.bullets.length > 0 && (
+              <div className="flex flex-col gap-3 mt-2 bg-darkSecondary/10 border border-white/5 rounded-2xl p-6 glass-panel">
+                <h3 className="text-xs font-black uppercase tracking-widest text-white border-b border-white/5 pb-2.5">
+                  What's Included
+                </h3>
+                <ul className="flex flex-col gap-3 text-xs text-textSecondary">
+                  {service.bullets.map((bullet, index) => (
+                    <li key={index} className="flex items-start gap-2.5 leading-normal">
+                      <span className="w-5 h-5 rounded-md border border-primaryAccent/30 bg-darkSecondary flex items-center justify-center text-primaryAccent shrink-0 mt-0.5">
+                        <Check size={11} strokeWidth={3} />
+                      </span>
+                      <span>{bullet}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {/* CTA action buttons */}
             <div className="flex flex-wrap gap-4 mt-2">
@@ -129,29 +136,25 @@ export default function ServiceDetails({ services, onOpenOrder }) {
           </div>
 
           {/* Right Column: Comparison Slider */}
-          <div className="lg:col-span-6 flex flex-col gap-6">
-            <div className="glass-panel border border-primaryAccent/20 rounded-3xl overflow-hidden p-3 relative shadow-glow-cyan">
-              <div className="absolute top-6 left-6 bg-darkBg/90 backdrop-blur-md rounded-lg px-2.5 py-1 text-[9px] text-textSecondary font-mono uppercase tracking-wider z-10 border border-white/5">
-                Before / After
-              </div>
-              <div className="aspect-[4/3] rounded-2xl overflow-hidden relative">
-                {service.beforeAfter?.[0] ? (
+          {mainComparison && (
+            <div className="lg:col-span-6 flex flex-col gap-6">
+              <div className="glass-panel border border-primaryAccent/20 rounded-3xl overflow-hidden p-3 relative shadow-glow-cyan">
+                <div className="absolute top-6 left-6 bg-darkBg/90 backdrop-blur-md rounded-lg px-2.5 py-1 text-[9px] text-textSecondary font-mono uppercase tracking-wider z-10 border border-white/5">
+                  Before / After
+                </div>
+                <div className="aspect-[4/3] rounded-2xl overflow-hidden relative">
                   <ReactCompareSlider
-                    itemOne={<ReactCompareSliderImage src={service.beforeAfter[0].before} alt="Before View" />}
-                    itemTwo={<ReactCompareSliderImage src={service.beforeAfter[0].after} alt="After View" />}
+                    itemOne={<ReactCompareSliderImage src={mainComparison.beforeImage} alt="Before View" />}
+                    itemTwo={<ReactCompareSliderImage src={mainComparison.afterImage} alt="After View" />}
                     className="w-full h-full object-cover"
                   />
-                ) : (
-                  <div className="w-full h-full bg-darkSecondary/30 flex items-center justify-center text-textSecondary text-xs">
-                    Before/After Preview Unavailable
-                  </div>
-                )}
+                </div>
+                <p className="text-[10px] text-center text-textSecondary mt-2.5 italic">
+                  Drag the slider handle to view the visual comparison layout.
+                </p>
               </div>
-              <p className="text-[10px] text-center text-textSecondary mt-2.5 italic">
-                Drag the slider handle to view the visual comparison layout.
-              </p>
             </div>
-          </div>
+          )}
 
         </div>
 

@@ -20,7 +20,6 @@ import Pricing from './pages/Pricing';
 import BeforeAfter from './pages/BeforeAfter';
 import About from './pages/About';
 import Contact from './pages/Contact';
-import Admin from './pages/Admin';
 
 // Lucide icons
 import { X, ArrowUpRight } from 'lucide-react';
@@ -120,8 +119,8 @@ export default function App() {
 
   const handleOpenOrder = (serviceName) => {
     const baseText = serviceName 
-      ? `Hello EditVerse Studio! I am interested in ordering the "${serviceName}" service.`
-      : `Hello EditVerse Studio! I would like to make an inquiry.`;
+      ? `Hello MyPhotoFix! I am interested in ordering the "${serviceName}" service.`
+      : `Hello MyPhotoFix! I would like to make an inquiry.`;
     const url = `https://wa.me/919100920018?text=${encodeURIComponent(baseText)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
@@ -154,6 +153,7 @@ export default function App() {
             <Route path="/services/:id" element={
               <ServiceDetails 
                 services={services} 
+                portfolioItems={portfolioItems}
                 onOpenOrder={handleOpenOrder} 
               />
             } />
@@ -163,7 +163,7 @@ export default function App() {
               />
             } />
             <Route path="/before-after" element={
-              <BeforeAfter portfolioItems={portfolioItems} />
+              <BeforeAfter portfolioItems={portfolioItems} services={services} />
             } />
             <Route path="/about" element={
               <About 
@@ -172,18 +172,6 @@ export default function App() {
             } />
             <Route path="/contact" element={
               <Contact onOpenOrder={handleOpenOrder} faqs={initialFaq} />
-            } />
-            <Route path="/admin" element={
-              <Admin 
-                portfolioItems={portfolioItems} 
-                setPortfolioItems={setPortfolioItems} 
-                services={services} 
-                setServices={setServices} 
-                pricingPackages={pricingPackages} 
-                setPricingPackages={setPricingPackages} 
-                testimonials={testimonials} 
-                setTestimonials={setTestimonials} 
-              />
             } />
           </Routes>
         </div>

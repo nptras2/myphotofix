@@ -224,10 +224,10 @@ export default function Contact({ onOpenOrder, faqs = [] }) {
     };
 
     try {
-      const existing = localStorage.getItem('editverse_bookings');
+      const existing = localStorage.getItem('myphotofix_bookings');
       const bookings = existing ? JSON.parse(existing) : [];
       bookings.unshift(newInquiry);
-      localStorage.setItem('editverse_bookings', JSON.stringify(bookings));
+      localStorage.setItem('myphotofix_bookings', JSON.stringify(bookings));
     } catch (err) {
       console.warn("Storage quota limit reached.", err);
     }
@@ -241,7 +241,7 @@ export default function Contact({ onOpenOrder, faqs = [] }) {
 
     setSuccessMsg("Inquiry submitted successfully! Redirecting to WhatsApp...");
     
-    const textMsg = `Hello EditVerse! I submitted a contact inquiry:
+    const textMsg = `Hello MyPhotoFix! I submitted a contact inquiry:
 
 *Name:* ${name}
 *Phone:* ${phone}
@@ -275,16 +275,16 @@ export default function Contact({ onOpenOrder, faqs = [] }) {
     },
     {
       name: "Instagram",
-      handle: "@editverse.studio",
-      url: "https://instagram.com",
+      handle: "@myphotofix.in",
+      url: "https://instagram.com/myphotofix.in",
       btnText: "Follow Us",
       icon: <InstagramIcon size={28} />,
       colorClass: "hover:border-pink-500/50 hover:shadow-[0_0_20px_rgba(236,72,153,0.15)] text-pink-400"
     },
     {
       name: "Facebook",
-      handle: "EditVerse Studio",
-      url: "https://facebook.com",
+      handle: "myphotofix.in",
+      url: "https://facebook.com/myphotofix.in",
       btnText: "Visit Page",
       icon: <FacebookIcon size={28} />,
       colorClass: "hover:border-blue-500/50 hover:shadow-[0_0_20px_rgba(59,130,246,0.15)] text-blue-400"

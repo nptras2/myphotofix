@@ -23,11 +23,11 @@ export async function getPortfolioItems() {
   }
 
   // Fallback
-  const saved = localStorage.getItem('editverse_portfolio');
+  const saved = localStorage.getItem('myphotofix_portfolio');
   if (saved) {
     return JSON.parse(saved);
   }
-  localStorage.setItem('editverse_portfolio', JSON.stringify(initialPortfolio));
+  localStorage.setItem('myphotofix_portfolio', JSON.stringify(initialPortfolio));
   return initialPortfolio;
 }
 
@@ -39,45 +39,41 @@ export async function addPortfolioItem(item) {
   };
 
   if (isSupabaseConfigured) {
-    try {
-      const { error } = await supabase
-        .from('portfolio')
-        .insert([newItem]);
-      if (!error) return newItem;
-      console.warn("Failed to insert portfolio item in Supabase, falling back to local.", error);
-    } catch (e) {
-      console.warn("Supabase insertion error.", e);
+    const { error } = await supabase
+      .from('portfolio')
+      .insert([newItem]);
+    if (error) {
+      throw new Error(`Supabase Error: ${error.message} (Code: ${error.code})`);
     }
+    return newItem;
   }
 
   // Fallback
-  const saved = localStorage.getItem('editverse_portfolio');
+  const saved = localStorage.getItem('myphotofix_portfolio');
   const items = saved ? JSON.parse(saved) : [...initialPortfolio];
   items.unshift(newItem);
-  localStorage.setItem('editverse_portfolio', JSON.stringify(items));
+  localStorage.setItem('myphotofix_portfolio', JSON.stringify(items));
   return newItem;
 }
 
 // Delete Portfolio Item
 export async function deletePortfolioItem(id) {
   if (isSupabaseConfigured) {
-    try {
-      const { error } = await supabase
-        .from('portfolio')
-        .delete()
-        .eq('id', id);
-      if (!error) return true;
-      console.warn("Failed to delete portfolio item from Supabase, falling back to local.", error);
-    } catch (e) {
-      console.warn("Supabase deletion error.", e);
+    const { error } = await supabase
+      .from('portfolio')
+      .delete()
+      .eq('id', id);
+    if (error) {
+      throw new Error(`Supabase Error: ${error.message} (Code: ${error.code})`);
     }
+    return true;
   }
 
   // Fallback
-  const saved = localStorage.getItem('editverse_portfolio');
+  const saved = localStorage.getItem('myphotofix_portfolio');
   if (saved) {
     const items = JSON.parse(saved).filter(item => item.id !== id);
-    localStorage.setItem('editverse_portfolio', JSON.stringify(items));
+    localStorage.setItem('myphotofix_portfolio', JSON.stringify(items));
   }
   return true;
 }
@@ -98,12 +94,81 @@ export async function getServices() {
     }
   }
 
-  const saved = localStorage.getItem('editverse_services');
+  const saved = localStorage.getItem('myphotofix_services');
   if (saved) {
     return JSON.parse(saved);
   }
-  localStorage.setItem('editverse_services', JSON.stringify(initialServices));
+  localStorage.setItem('myphotofix_services', JSON.stringify(initialServices));
   return initialServices;
+}
+
+// Add New Service
+export async function addService(service) {
+  const newService = {
+    ...service,
+    id: service.id || service.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+  };
+
+  if (isSupabaseConfigured) {
+    const { error } = await supabase
+      .from('services')
+      .insert([newService]);
+    if (error) {
+      throw new Error(`Supabase Error: ${error.message} (Code: ${error.code})`);
+    }
+    return newService;
+  }
+
+  // Fallback
+  const saved = localStorage.getItem('myphotofix_services');
+  const items = saved ? JSON.parse(saved) : [...initialServices];
+  items.push(newService);
+  localStorage.setItem('myphotofix_services', JSON.stringify(items));
+  return newService;
+}
+
+// Update Existing Service
+export async function updateService(service) {
+  if (isSupabaseConfigured) {
+    const { error } = await supabase
+      .from('services')
+      .update(service)
+      .eq('id', service.id);
+    if (error) {
+      throw new Error(`Supabase Error: ${error.message} (Code: ${error.code})`);
+    }
+    return service;
+  }
+
+  // Fallback
+  const saved = localStorage.getItem('myphotofix_services');
+  if (saved) {
+    const items = JSON.parse(saved).map(item => item.id === service.id ? service : item);
+    localStorage.setItem('myphotofix_services', JSON.stringify(items));
+  }
+  return service;
+}
+
+// Delete Service
+export async function deleteService(id) {
+  if (isSupabaseConfigured) {
+    const { error } = await supabase
+      .from('services')
+      .delete()
+      .eq('id', id);
+    if (error) {
+      throw new Error(`Supabase Error: ${error.message} (Code: ${error.code})`);
+    }
+    return true;
+  }
+
+  // Fallback
+  const saved = localStorage.getItem('myphotofix_services');
+  if (saved) {
+    const items = JSON.parse(saved).filter(item => item.id !== id);
+    localStorage.setItem('myphotofix_services', JSON.stringify(items));
+  }
+  return true;
 }
 
 // Fetch Pricing packages
@@ -123,21 +188,22 @@ export async function getPricingPackages() {
     }
   }
 
-  const saved = localStorage.getItem('editverse_pricing');
+  const saved = localStorage.getItem('myphotofix_pricing');
   if (saved) {
     return JSON.parse(saved);
   }
-  localStorage.setItem('editverse_pricing', JSON.stringify(initialPricing));
+  localStorage.setItem('myphotofix_pricing', JSON.stringify(initialPricing));
   return initialPricing;
 }
 
-// Fetch Testimonials
+// Fetch Testimonials list
 export async function getTestimonials() {
   if (isSupabaseConfigured) {
     try {
       const { data, error } = await supabase
         .from('testimonials')
-        .select('*');
+        .select('*')
+        .order('id', { ascending: true });
         
       if (!error && data && data.length > 0) {
         return data;
@@ -147,16 +213,16 @@ export async function getTestimonials() {
     }
   }
 
-  const saved = localStorage.getItem('editverse_testimonials');
+  const saved = localStorage.getItem('myphotofix_testimonials');
   if (saved) {
     return JSON.parse(saved);
   }
-  localStorage.setItem('editverse_testimonials', JSON.stringify(initialTestimonials));
+  localStorage.setItem('myphotofix_testimonials', JSON.stringify(initialTestimonials));
   return initialTestimonials;
 }
 
-// Save Customer Inquiry / Booking Lead
-export async function saveBookingLead(lead) {
+// Create Contact Submission Lead
+export async function createBookingLead(lead) {
   const newLead = {
     ...lead,
     id: lead.id || Date.now()
@@ -175,10 +241,10 @@ export async function saveBookingLead(lead) {
   }
 
   // Fallback
-  const saved = localStorage.getItem('editverse_bookings');
+  const saved = localStorage.getItem('myphotofix_bookings');
   const bookings = saved ? JSON.parse(saved) : [];
   bookings.unshift(newLead);
-  localStorage.setItem('editverse_bookings', JSON.stringify(bookings));
+  localStorage.setItem('myphotofix_bookings', JSON.stringify(bookings));
   return newLead;
 }
 
@@ -198,6 +264,6 @@ export async function getBookingLeads() {
     }
   }
 
-  const saved = localStorage.getItem('editverse_bookings');
+  const saved = localStorage.getItem('myphotofix_bookings');
   return saved ? JSON.parse(saved) : [];
 }

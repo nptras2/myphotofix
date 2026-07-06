@@ -8,13 +8,14 @@ import {
   Sparkles, Eye, Trophy, Headphones, ThumbsUp, ShieldCheck,
   ArrowRight, Check, MessageCircle, Star, MapPin, Quote, ArrowLeft, ArrowRight as ArrowRightIcon
 } from 'lucide-react';
+import * as Icons from 'lucide-react';
 
 // Import Swiper core styles
 import 'swiper/css';
 import 'swiper/css/pagination';
 
 // Sub-component: Hero Showcase (CSS Orbits)
-function HeroShowcase({ portfolioItems = [], isMobile = false }) {
+function HeroShowcase({ portfolioItems = [], services = [], isMobile = false }) {
   const getCardImage = (categoryId, fallbackUrl) => {
     if (!portfolioItems || portfolioItems.length === 0) return fallbackUrl;
     const match = portfolioItems.find(item => {
@@ -24,13 +25,15 @@ function HeroShowcase({ portfolioItems = [], isMobile = false }) {
       if (categoryId === 'social-media') return cat === 'social-media-designs' || cat === 'social-media';
       if (categoryId === 'product-ad') return cat === 'product-ads';
       if (categoryId === 'old-photo-restore') return cat === 'old-photo-restore';
-      if (categoryId === 'passport-photo') return cat === 'passport-photos';
+      if (categoryId === 'passport-photo') return cat === 'passport-photo' || cat === 'passport-photos';
       return false;
     });
     return match ? (match.image || match.afterImage || fallbackUrl) : fallbackUrl;
   };
 
-  const cards = [
+  const featuredServices = services.filter(s => s.featured);
+
+  const defaultCards = [
     {
       id: "background-remove",
       category: "BACKGROUND REMOVAL",
@@ -67,108 +70,92 @@ function HeroShowcase({ portfolioItems = [], isMobile = false }) {
       fallbackImg: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=350&auto=format&fit=crop",
       zIndex: 15
     }
-  ];
+  ].map(c => ({
+    ...c,
+    imageUrl: getCardImage(c.id, c.fallbackImg)
+  }));
+
+  const featuredCards = featuredServices.map((svc, idx) => ({
+    id: svc.id,
+    category: (svc.category || svc.title).toUpperCase(),
+    imageUrl: svc.image,
+    zIndex: idx % 2 === 0 ? 25 : 15
+  }));
+
+  const cards = featuredCards.length > 0 ? featuredCards : defaultCards;
 
   const [isPaused, setIsPaused] = useState(false);
 
   const cardSizeClass = isMobile 
     ? "w-[85px] sm:w-[95px] h-[95px] sm:h-[105px] rounded-[6px]" 
-    : "w-[150px] sm:w-[170px] h-[160px] sm:h-[180px] rounded-[14px]";
+    : "w-[110px] md:w-[140px] lg:w-[165px] h-[115px] md:h-[145px] lg:h-[175px] rounded-[14px]";
     
   const cardImgHeightClass = isMobile 
     ? "h-[62px] sm:h-[72px] rounded-[5px]" 
-    : "h-[112px] sm:h-[128px] rounded-[10px]";
+    : "h-[75px] md:h-[95px] lg:h-[118px] rounded-[10px]";
 
   const badgeSizeClass = isMobile
     ? "w-[100px] h-[100px]"
-    : "w-[245px] sm:w-[265px] h-[245px] sm:h-[265px]";
+    : "w-[160px] md:w-[210px] lg:w-[250px] h-[160px] md:h-[210px] lg:h-[250px]";
 
   const pricingPulseRingClass = isMobile
     ? "w-[110px] h-[110px]"
-    : "w-[270px] sm:w-[295px] h-[270px] sm:h-[295px]";
+    : "w-[180px] md:w-[230px] lg:w-[275px] h-[180px] md:h-[230px] lg:h-[275px]";
 
   return (
-    <div 
-      className={`w-full h-full relative overflow-visible select-none ${
-        isMobile 
-          ? "bg-[url('/stage-bg.png')] bg-contain bg-center bg-no-repeat aspect-[16/9] max-w-[320px] sm:max-w-[400px] mx-auto" 
-          : ""
-      }`}
-      style={{
-        '--radius': isMobile ? '105px' : '285px'
-      }}
-    >
-      <style dangerouslySetInnerHTML={{__html: `
-        @keyframes orbit {
-          from {
-            transform: translate(-50%, -50%) rotate(0deg) translateX(var(--radius)) rotate(0deg);
-          }
-          to {
-            transform: translate(-50%, -50%) rotate(360deg) translateX(var(--radius)) rotate(-360deg);
-          }
-        }
-        .orbit-card-wrapper {
-          position: absolute;
-          left: ${isMobile ? '50%' : '65%'};
-          top: ${isMobile ? '50%' : '48%'};
-          animation: orbit 32s linear infinite;
-          will-change: transform;
-        }
-      `}} />
-      
-      {/* Background glow base */}
-      <div className={`absolute w-[200px] h-[200px] rounded-full bg-primaryAccent/5 blur-[70px] pointer-events-none -translate-x-1/2 -translate-y-1/2 z-0 ${
-        isMobile ? "left-[50%] top-[50%]" : "left-[65%] top-[48%]"
-      }`} />
+    <div className="w-full h-full relative overflow-visible select-none flex items-center justify-center">
+      <div className="w-full h-full max-w-[320px] sm:max-w-[400px] md:max-w-[480px] lg:max-w-[650px] aspect-[16/9] relative overflow-visible bg-[url('/stage-bg.png')] bg-contain bg-center bg-no-repeat mx-auto">
+        {/* Background glow base */}
+        <div className="absolute w-[180px] md:w-[260px] h-[180px] md:h-[260px] rounded-full bg-primaryAccent/5 blur-[70px] pointer-events-none -translate-x-1/2 -translate-y-1/2 z-0 left-[50%] top-[50%]" />
 
-      {/* Pulse glow background ring */}
-      <motion.div 
-        animate={{ scale: [1, 1.18, 1], opacity: [0.3, 0, 0.3] }}
-        transition={{ duration: 3, repeat: Infinity, ease: "easeOut" }}
-        className={`absolute rounded-full border border-primaryAccent/30 pointer-events-none -translate-x-1/2 -translate-y-1/2 z-0 ${
-          isMobile ? "left-[50%] top-[50%]" : "left-[65%] top-[48%]"
-        } ${pricingPulseRingClass}`}
-      />
+        {/* Pulse glow background ring */}
+        <div className="absolute -translate-x-1/2 -translate-y-1/2 z-0 pointer-events-none left-[50%] top-[50%]">
+          <motion.div 
+            animate={{ scale: [1, 1.18, 1], opacity: [0.3, 0, 0.3] }}
+            transition={{ duration: 3, repeat: Infinity, ease: "easeOut" }}
+            className={`rounded-full border border-primaryAccent/30 ${pricingPulseRingClass}`}
+          />
+        </div>
 
-      {/* Central Central Badge */}
-      <motion.div
-        animate={{ scale: [1, 1.025, 1] }}
-        transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
-        className={`absolute rounded-full bg-[#0a0a0a]/94 border-[2px] border-primaryAccent flex flex-col items-center justify-center shadow-[0_0_25px_rgba(255,106,0,0.65),_inset_0_0_12px_rgba(255,106,0,0.25)] text-center -translate-x-1/2 -translate-y-1/2 z-30 backdrop-blur-2xl pointer-events-none ${
-          isMobile ? "left-[50%] top-[50%]" : "left-[65%] top-[48%]"
-        } ${badgeSizeClass}`}
-      >
-        <span className="text-[7.5px] sm:text-[10px] md:text-[15px] font-black tracking-[0.25em] text-white/95 uppercase leading-none">STARTING</span>
-        <span className="text-[7.5px] sm:text-[10px] md:text-[15px] font-black tracking-[0.25em] text-white/95 uppercase leading-none mt-0.5">PRICE</span>
-        <span className="text-[5.5px] sm:text-[7px] md:text-[10px] font-bold tracking-[0.15em] text-textSecondary/80 uppercase mt-0.5">ONLY</span>
-        <span className="text-2xl sm:text-3xl md:text-[64px] font-black text-primaryAccent font-sans mt-0.5 leading-none" style={{ textShadow: "0 0 10px rgba(255, 106, 0, 0.6)" }}>₹99</span>
-      </motion.div>
-
-      {/* Orbiting Cards */}
-      {cards.map((card, idx) => {
-        const cardImg = getCardImage(card.id, card.fallbackImg);
-
-        return (
-          <div
-            key={idx}
-            className="orbit-card-wrapper"
-            style={{
-              animationDelay: `-${idx * (32 / 6)}s`,
-              animationPlayState: isPaused ? 'paused' : 'running',
-              zIndex: card.zIndex
-            }}
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
+        {/* Central Central Badge */}
+        <div className="absolute -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none left-[50%] top-[50%]">
+          <motion.div
+            animate={{ scale: [1, 1.025, 1] }}
+            transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
+            className={`rounded-full bg-[#0a0a0a]/94 border-[2px] border-primaryAccent flex flex-col items-center justify-center shadow-[0_0_25px_rgba(255,106,0,0.65),_inset_0_0_12px_rgba(255,106,0,0.25)] text-center backdrop-blur-2xl ${badgeSizeClass}`}
           >
-            <motion.div
-              whileHover={{ 
-                scale: 1.08,
-                border: '1.5px solid rgba(255, 106, 0, 0.95)',
-                boxShadow: '0 0 25px rgba(255, 106, 0, 0.45), 0 12px 36px rgba(0,0,0,0.9)',
-                transition: { duration: 0.2 }
+            <span className="text-[7.5px] sm:text-[10px] md:text-[14px] font-black tracking-[0.25em] text-white/95 uppercase leading-none">STARTING</span>
+            <span className="text-[7.5px] sm:text-[10px] md:text-[14px] font-black tracking-[0.25em] text-white/95 uppercase leading-none mt-0.5">PRICE</span>
+            <span className="text-[5.5px] sm:text-[7px] md:text-[9px] font-bold tracking-[0.15em] text-textSecondary/80 uppercase mt-0.5">ONLY</span>
+            <span className="text-2xl sm:text-3xl md:text-[54px] font-black text-primaryAccent font-sans mt-0.5 leading-none" style={{ textShadow: "0 0 10px rgba(255, 106, 0, 0.6)" }}>₹99</span>
+          </motion.div>
+        </div>
+
+        {/* Orbiting Cards */}
+        {cards.map((card, idx) => {
+          const cardImg = card.imageUrl;
+
+          return (
+            <div
+              key={idx}
+              className={isMobile ? "orbit-card-wrapper-mobile" : "orbit-card-wrapper-desktop"}
+              style={{
+                animationDelay: `-${idx * (32 / cards.length)}s`,
+                animationPlayState: isPaused ? 'paused' : 'running',
+                zIndex: card.zIndex
               }}
-              className={`bg-gradient-to-b from-[#28283a]/92 via-[#0d0d16]/96 to-[#030306]/98 border border-white/10 border-t-white/20 border-l-white/15 p-2 backdrop-blur-xl flex flex-col justify-between shadow-[0_8px_32px_rgba(255,106,0,0.06),_0_12px_28px_rgba(0,0,0,0.85)] cursor-pointer rounded-[14px] ${cardSizeClass} relative overflow-hidden`}
+              onMouseEnter={() => setIsPaused(true)}
+              onMouseLeave={() => setIsPaused(false)}
             >
+              <motion.div
+                whileHover={{ 
+                  scale: 1.08,
+                  border: '1.5px solid rgba(255, 106, 0, 0.95)',
+                  boxShadow: '0 0 25px rgba(255, 106, 0, 0.45), 0 12px 36px rgba(0,0,0,0.9)',
+                  transition: { duration: 0.2 }
+                }}
+                className={`bg-gradient-to-b from-[#28283a]/92 via-[#0d0d16]/96 to-[#030306]/98 border border-white/10 border-t-white/20 border-l-white/15 p-2 backdrop-blur-xl flex flex-col justify-between shadow-[0_8px_32px_rgba(255,106,0,0.06),_0_12px_28px_rgba(0,0,0,0.85)] cursor-pointer rounded-[14px] ${cardSizeClass} relative overflow-hidden`}
+              >
               <div className="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/4 to-white/0 pointer-events-none rounded-[14px]" />
 
               <div className="px-2.5 py-1 rounded-full bg-primaryAccent/10 border border-primaryAccent/30 text-[5px] sm:text-[6.5px] md:text-[8px] font-black text-primaryAccent tracking-wider uppercase w-fit mb-1.5 shadow-[0_0_8px_rgba(255,106,0,0.15)] flex items-center gap-1 shrink-0">
@@ -189,6 +176,7 @@ function HeroShowcase({ portfolioItems = [], isMobile = false }) {
           </div>
         );
       })}
+      </div>
     </div>
   );
 }
@@ -198,51 +186,97 @@ function ServicesPreview({ services = [], onOpenOrder }) {
   const [rowOnePaused, setRowOnePaused] = useState(false);
   const [rowTwoPaused, setRowTwoPaused] = useState(false);
 
-  const getServiceImage = (id) => {
-    switch (id) {
-      case 'background-remove': return 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=350&auto=format&fit=crop';
-      case 'background-replace': return 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=350&auto=format&fit=crop';
-      case 'old-photo-restore': return 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=350&auto=format&fit=crop&sat=-100';
-      case 'object-remove': return 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=350&auto=format&fit=crop';
-      case 'family-edit': return 'https://images.unsplash.com/photo-1511895426328-dc8714191300?q=80&w=350&auto=format&fit=crop';
-      case 'passport-photos': return 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=350&auto=format&fit=crop';
-      case 'resume-design': return 'https://images.unsplash.com/photo-1586281380349-632531db7ed4?q=80&w=350&auto=format&fit=crop';
-      case 'document-editing': return 'https://images.unsplash.com/photo-1450133064473-71024230f91b?q=80&w=350&auto=format&fit=crop';
-      case 'product-ads': return 'https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?q=80&w=350&auto=format&fit=crop';
-      case 'social-media-designs': return 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?q=80&w=350&auto=format&fit=crop';
-      default: return 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=350&auto=format&fit=crop';
-    }
-  };
-
-  const getServiceIcon = (iconName) => {
-    switch (iconName) {
-      case 'Scissors': return ScissorsIcon;
-      case 'Image': return ImageIcon;
-      case 'Sparkles': return SparklesIcon;
-      case 'Eraser': return EraserIcon;
-      case 'Users': return UsersIcon;
-      case 'User': return UserIcon;
-      case 'FileText': return FileTextIcon;
-      case 'FileSpreadsheet': return FileSpreadsheetIcon;
-      case 'ShoppingBag': return ShoppingBagIcon;
-      case 'Megaphone': return MegaphoneIcon;
-      default: return SparklesIcon;
-    }
-  };
-
-  const ScissorsIcon = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 16} height={props.size || 16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={props.className}><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><line x1="20" y1="4" x2="8.12" y2="15.88" /><line x1="14.47" y1="14.48" x2="20" y2="20" /><line x1="8.12" y1="8.12" x2="12" y2="12" /></svg>;
-  const ImageIcon = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 16} height={props.size || 16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={props.className}><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></svg>;
-  const SparklesIcon = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 16} height={props.size || 16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={props.className}><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275Z" /></svg>;
-  const EraserIcon = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 16} height={props.size || 16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={props.className}><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l4.3 4.3a1 1 0 0 1 0 1.4l-10 10a1 1 0 0 1-1.4 0Z" /><path d="m22 21-6-6" /><path d="m14 11 5 5" /></svg>;
-  const UsersIcon = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 16} height={props.size || 16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={props.className}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>;
-  const UserIcon = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 16} height={props.size || 16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={props.className}><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>;
-  const FileTextIcon = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 16} height={props.size || 16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={props.className}><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>;
-  const FileSpreadsheetIcon = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 16} height={props.size || 16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={props.className}><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M8 13h8" /><path d="M8 17h8" /><path d="M10 9H8" /></svg>;
-  const ShoppingBagIcon = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 16} height={props.size || 16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={props.className}><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></svg>;
-  const MegaphoneIcon = (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 16} height={props.size || 16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={props.className}><path d="m3 11 18-5v12L3 13v-2Z" /><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" /></svg>;
-
   if (!services || services.length === 0) return null;
 
+  const renderCard = (service, idx) => {
+    const LucideIcon = Icons[service.icon] || Icons.HelpCircle;
+    const fallbackImage = "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=400&auto=format&fit=crop";
+    const imageUrl = service.image || fallbackImage;
+
+    return (
+      <div 
+        key={`${service.id}-${idx}`}
+        className="w-[220px] sm:w-[280px] h-[300px] sm:h-[350px] mx-3 shrink-0 marquee-card-wrapper bg-darkBg/65 rounded-[24px] overflow-hidden flex flex-col text-left group shadow-lg border border-white/5"
+      >
+        {/* Image frame */}
+        <div className="h-28 sm:h-36 md:h-38 w-full overflow-hidden border-b border-white/5 relative bg-neutral-900">
+          <img 
+            src={imageUrl} 
+            alt={service.title} 
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            loading="lazy"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-darkBg/95 via-darkBg/10 to-transparent pointer-events-none" />
+          
+          {/* Floating Icon bubble */}
+          <div className="absolute bottom-3 left-3 w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-darkBg/90 border border-primaryAccent/20 flex items-center justify-center text-primaryAccent shadow-md transition-all duration-300 group-hover:border-primaryAccent group-hover:text-glowAccent">
+            <LucideIcon size={16} className="group-hover:rotate-3 transition-transform" />
+          </div>
+        </div>
+
+        {/* Card Content details */}
+        <div className="p-4 sm:p-5 flex flex-col gap-2 flex-1">
+          <h3 className="text-xs sm:text-sm font-extrabold text-white tracking-wide group-hover:text-primaryAccent transition-colors truncate">
+            {service.title}
+          </h3>
+          
+          <p className="text-[10px] sm:text-[11px] text-textSecondary leading-relaxed font-light line-clamp-2 sm:line-clamp-3">
+            {service.description}
+          </p>
+
+          {/* Actions footer */}
+          <div className="mt-auto flex justify-between items-center border-t border-white/5 pt-3">
+            <Link
+              to={`/services/${service.id}`}
+              onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })}
+              className="text-[8px] sm:text-[9px] uppercase font-bold tracking-widest text-textSecondary hover:text-white transition-colors"
+            >
+              Details
+            </Link>
+            
+            <button
+              onClick={() => onOpenOrder(service.title)}
+              className="bg-primaryAccent/10 hover:bg-primaryAccent text-primaryAccent hover:text-darkBg border border-primaryAccent/20 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[8px] sm:text-[9px] font-black uppercase tracking-widest transition-all duration-350 cursor-pointer"
+            >
+              Order Now
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // If there are less than 4 services, display stationary centered cards to prevent repeating duplication
+  const hasFewServices = services.length < 4;
+
+  if (hasFewServices) {
+    return (
+      <section 
+        id="services" 
+        className="py-16 bg-darkBg border-t border-white/5 relative overflow-hidden flex flex-col items-center max-w-full"
+      >
+        <div className="w-full max-w-[1280px] mx-auto px-6 flex flex-col gap-8 text-center relative z-20 mb-8">
+          <div className="flex flex-col items-center gap-3">
+            <span className="text-[10px] text-primaryAccent font-black uppercase tracking-[0.2em] px-3.5 py-1.5 border border-primaryAccent/20 bg-primaryAccent/5 rounded-full w-fit">
+              Services
+            </span>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white font-sans leading-none">
+              Digital Craftsmanship Services
+            </h2>
+            <p className="text-sm text-textSecondary font-light max-w-xl leading-relaxed mt-1">
+              Explore our professional edit categories. Every file is processed with manual oversight and pixel precision.
+            </p>
+          </div>
+        </div>
+
+        <div className="w-full max-w-[1280px] mx-auto px-6 flex flex-wrap justify-center gap-6 z-20 relative">
+          {services.map((s, idx) => renderCard(s, idx))}
+        </div>
+      </section>
+    );
+  }
+
+  // Otherwise, run the infinite marquee rows
   const midIdx = Math.ceil(services.length / 2);
   const rowOneItems = services.slice(0, midIdx);
   const rowTwoItems = services.slice(midIdx);
@@ -256,59 +290,6 @@ function ServicesPreview({ services = [], onOpenOrder }) {
 
   const handleRowTwoInteract = (start) => {
     setRowTwoPaused(start);
-  };
-
-  const renderCard = (service, idx) => {
-    const imageUrl = getServiceImage(service.id);
-    const LucideIcon = getServiceIcon(service.icon);
-
-    return (
-      <div 
-        key={`${service.id}-${idx}`}
-        className="w-[220px] sm:w-[280px] h-[260px] sm:h-[320px] mx-3 shrink-0 marquee-card-wrapper bg-darkBg/65 rounded-[20px] overflow-hidden flex flex-col text-left group shadow-lg"
-      >
-        <div className="h-28 sm:h-36 md:h-38 w-full overflow-hidden border-b border-white/5 relative bg-neutral-900">
-          <img 
-            src={imageUrl} 
-            alt={service.title} 
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            loading="lazy"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-darkBg/95 via-darkBg/10 to-transparent pointer-events-none" />
-          
-          <div className="absolute bottom-3 left-3 w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-darkBg/90 border border-primaryAccent/20 flex items-center justify-center text-primaryAccent shadow-md transition-all duration-300 group-hover:border-primaryAccent group-hover:text-glowAccent">
-            <LucideIcon size={16} className="sm:size-[18px] group-hover:rotate-3 transition-transform" />
-          </div>
-        </div>
-
-        <div className="p-4 sm:p-5 flex flex-col gap-2 flex-1">
-          <h3 className="text-xs sm:text-sm font-extrabold text-white tracking-wide group-hover:text-primaryAccent transition-colors truncate">
-            {service.title}
-          </h3>
-          
-          <p className="text-[10px] sm:text-[11px] text-textSecondary leading-relaxed font-light line-clamp-2 sm:line-clamp-3">
-            {service.description}
-          </p>
-
-          <div className="mt-auto flex justify-between items-center border-t border-white/5 pt-2.5 sm:pt-3">
-            <Link
-              to={`/services/${service.id}`}
-              onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })}
-              className="text-[8px] sm:text-[9px] uppercase font-bold tracking-widest text-textSecondary hover:text-white transition-colors"
-            >
-              Details
-            </Link>
-            
-            <button
-              onClick={() => onOpenOrder(service.title)}
-              className="bg-primaryAccent/10 hover:bg-primaryAccent text-primaryAccent hover:text-darkBg border border-primaryAccent/20 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[8px] sm:text-[9px] font-black uppercase tracking-widest transition-all duration-350 cursor-pointer"
-            >
-              Order
-            </button>
-          </div>
-        </div>
-      </div>
-    );
   };
 
   return (
@@ -384,10 +365,10 @@ function AboutPreview() {
             Our Story
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-none font-sans">
-            About EditVerse Studio
+            About MyPhoto<span className="text-primaryAccent">Fix</span>
           </h2>
           <p className="text-xs sm:text-sm text-textSecondary font-light leading-relaxed max-w-xl">
-            EditVerse Studio was created with one simple mission — transforming memories, photos, and ideas into meaningful digital creations. Every project is handled personally with creativity and attention to detail.
+            MyPhotoFix was created with one simple mission — transforming memories, photos, and ideas into meaningful digital creations. Every project is handled personally with creativity and attention to detail.
           </p>
           <Link
             to="/about"
@@ -423,14 +404,15 @@ function AboutPreview() {
           <motion.div
             whileHover={{ scale: 1.03 }}
             transition={{ type: "spring", stiffness: 100, damping: 15 }}
-            className="w-44 h-44 sm:w-48 sm:h-48 rounded-full border border-primaryAccent/30 bg-darkBg/90 backdrop-blur-xl relative flex items-center justify-center shadow-[0_0_40px_rgba(255,122,0,0.12),_inset_0_0_20px_rgba(255,122,0,0.05)] cursor-pointer group"
+            className="w-44 h-44 sm:w-48 sm:h-48 rounded-full border border-primaryAccent/30 bg-darkBg/90 backdrop-blur-xl relative flex items-center justify-center shadow-[0_0_40px_rgba(255,122,0,0.12),_inset_0_0_20px_rgba(255,122,0,0.05)] cursor-pointer group overflow-hidden"
           >
-            <div className="absolute inset-2 rounded-full bg-gradient-to-tr from-primaryAccent/5 to-transparent border border-white/5" />
-            <div className="flex flex-col items-center justify-center text-center opacity-40 group-hover:opacity-60 transition-opacity">
-              <span className="text-[10px] uppercase tracking-[0.3em] text-primaryAccent font-black font-mono">EDITVERSE</span>
-              <span className="text-[9px] uppercase tracking-[0.2em] text-white/50 mt-1">STUDIO</span>
-            </div>
-            <div className="absolute inset-0 rounded-full border border-white/5 group-hover:border-primaryAccent/20 transition-colors" />
+            <img 
+              src="/logo.jpg" 
+              alt="MyPhotoFix logo" 
+              className="w-full h-full object-cover rounded-full opacity-90 group-hover:scale-105 group-hover:opacity-100 transition-all duration-500"
+            />
+            <div className="absolute inset-0 rounded-full border-[3px] border-darkBg/80" />
+            <div className="absolute inset-0 rounded-full border border-white/10 group-hover:border-primaryAccent/35 transition-colors" />
           </motion.div>
 
           {[
@@ -603,7 +585,7 @@ function WhyChooseUs() {
             Workflow
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white font-sans leading-none">
-            Why Choose EditVerse Studio?
+            Why Choose MyPhotoFix?
           </h2>
         </div>
 
@@ -806,14 +788,13 @@ export default function Home({ onOpenOrder, portfolioItems = [], services = [], 
           <div className="absolute bottom-[10%] left-[20%] w-[300px] sm:w-[450px] h-[300px] sm:h-[450px] bg-glowAccent/5 rounded-full blur-[90px] sm:blur-[120px] animate-pulse-slow" />
         </div>
 
-        {/* Black gradient overlay */}
-        <div className="absolute top-0 left-0 w-full lg:w-[58%] h-full bg-gradient-to-r from-black/85 via-black/60 to-transparent pointer-events-none -z-10" />
+        <div className="absolute top-0 left-0 w-full md:w-[58%] h-full bg-gradient-to-r from-black/85 via-black/60 to-transparent pointer-events-none -z-10" />
 
         <div className="w-full max-w-[1280px] mx-auto px-6 h-full flex items-center relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center w-full h-full">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-6 items-center w-full h-full">
             
             {/* Left Content */}
-            <div className="lg:col-span-6 flex flex-col justify-center gap-3.5 sm:gap-4.5 text-left h-full">
+            <div className="md:col-span-6 flex flex-col justify-center gap-3.5 sm:gap-4.5 text-left h-full">
               <div className="w-fit border border-primaryAccent/30 bg-primaryAccent/5 rounded-full px-4 py-1.5 text-[9px] sm:text-[10px] text-primaryAccent font-bold tracking-[0.15em] uppercase flex items-center gap-1.5">
                 <span className="text-primaryAccent font-black text-xs">★</span>
                 <span>Professional Photo Editing Studio</span>
@@ -848,34 +829,30 @@ export default function Home({ onOpenOrder, portfolioItems = [], services = [], 
               </div>
 
               {/* Category Chips */}
-              <div className="flex flex-col gap-2.5 my-1.5">
-                <div className="flex flex-wrap gap-2">
-                  <div className="flex items-center gap-2 px-3.5 py-2 rounded-full border border-primaryAccent/20 bg-black/40 text-[9px] sm:text-[10px] text-white font-bold uppercase tracking-wider hover:border-primaryAccent/50 transition-all cursor-pointer">
-                    <Plus size={10} className="text-primaryAccent shrink-0" />
-                    <span>Background Removal</span>
-                  </div>
-                  <div className="flex items-center gap-2 px-3.5 py-2 rounded-full border border-primaryAccent/20 bg-black/40 text-[9px] sm:text-[10px] text-white font-bold uppercase tracking-wider hover:border-primaryAccent/50 transition-all cursor-pointer">
-                    <Heart size={10} className="text-primaryAccent shrink-0" />
-                    <span>Wedding Cards</span>
-                  </div>
-                  <div className="flex items-center gap-2 px-3.5 py-2 rounded-full border border-primaryAccent/20 bg-black/40 text-[9px] sm:text-[10px] text-white font-bold uppercase tracking-wider hover:border-primaryAccent/50 transition-all cursor-pointer">
-                    <Share2 size={10} className="text-primaryAccent shrink-0" />
-                    <span>Social Media Posts</span>
-                  </div>
+              <div className="grid grid-cols-2 gap-2 lg:flex lg:flex-wrap lg:gap-2 my-2.5">
+                <div className="flex items-center gap-2 px-3 py-2 rounded-full border border-primaryAccent/20 bg-black/40 text-[9px] sm:text-[10px] text-white font-bold uppercase tracking-wider hover:border-primaryAccent/50 transition-all cursor-pointer">
+                  <Plus size={10} className="text-primaryAccent shrink-0" />
+                  <span className="truncate">Background Removal</span>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <div className="flex items-center gap-2 px-3.5 py-2 rounded-full border border-primaryAccent/20 bg-black/40 text-[9px] sm:text-[10px] text-white font-bold uppercase tracking-wider hover:border-primaryAccent/50 transition-all cursor-pointer">
-                    <ShoppingBag size={10} className="text-primaryAccent shrink-0" />
-                    <span>Product Ads</span>
-                  </div>
-                  <div className="flex items-center gap-2 px-3.5 py-2 rounded-full border border-primaryAccent/20 bg-black/40 text-[9px] sm:text-[10px] text-white font-bold uppercase tracking-wider hover:border-primaryAccent/50 transition-all cursor-pointer">
-                    <User size={10} className="text-primaryAccent shrink-0" />
-                    <span>Passport Photos</span>
-                  </div>
-                  <div className="flex items-center gap-2 px-3.5 py-2 rounded-full border border-primaryAccent/20 bg-black/40 text-[9px] sm:text-[10px] text-white font-bold uppercase tracking-wider hover:border-primaryAccent/50 transition-all cursor-pointer">
-                    <FileText size={10} className="text-primaryAccent shrink-0" />
-                    <span>Resume Design</span>
-                  </div>
+                <div className="flex items-center gap-2 px-3 py-2 rounded-full border border-primaryAccent/20 bg-black/40 text-[9px] sm:text-[10px] text-white font-bold uppercase tracking-wider hover:border-primaryAccent/50 transition-all cursor-pointer">
+                  <Heart size={10} className="text-primaryAccent shrink-0" />
+                  <span className="truncate">Wedding Cards</span>
+                </div>
+                <div className="flex items-center gap-2 px-3 py-2 rounded-full border border-primaryAccent/20 bg-black/40 text-[9px] sm:text-[10px] text-white font-bold uppercase tracking-wider hover:border-primaryAccent/50 transition-all cursor-pointer">
+                  <Share2 size={10} className="text-primaryAccent shrink-0" />
+                  <span className="truncate">Social Media Posts</span>
+                </div>
+                <div className="flex items-center gap-2 px-3 py-2 rounded-full border border-primaryAccent/20 bg-black/40 text-[9px] sm:text-[10px] text-white font-bold uppercase tracking-wider hover:border-primaryAccent/50 transition-all cursor-pointer">
+                  <ShoppingBag size={10} className="text-primaryAccent shrink-0" />
+                  <span className="truncate">Product Ads</span>
+                </div>
+                <div className="flex items-center gap-2 px-3 py-2 rounded-full border border-primaryAccent/20 bg-black/40 text-[9px] sm:text-[10px] text-white font-bold uppercase tracking-wider hover:border-primaryAccent/50 transition-all cursor-pointer">
+                  <User size={10} className="text-primaryAccent shrink-0" />
+                  <span className="truncate">Passport Photos</span>
+                </div>
+                <div className="flex items-center gap-2 px-3 py-2 rounded-full border border-primaryAccent/20 bg-black/40 text-[9px] sm:text-[10px] text-white font-bold uppercase tracking-wider hover:border-primaryAccent/50 transition-all cursor-pointer">
+                  <FileText size={10} className="text-primaryAccent shrink-0" />
+                  <span className="truncate">Resume Design</span>
                 </div>
               </div>
 
@@ -930,23 +907,18 @@ export default function Home({ onOpenOrder, portfolioItems = [], services = [], 
               </div>
             </div>
 
-            {/* Right block spacing */}
-            <div className="hidden lg:block lg:col-span-6 h-full relative pointer-events-none" />
+            {/* Right block: Showcase Area */}
+            <div className="md:col-span-6 w-full h-[280px] sm:h-[340px] md:h-[450px] lg:h-[550px] relative flex items-center justify-center overflow-visible mt-6 md:mt-0">
+              {/* Mobile Showcase (only visible on mobile < 768px) */}
+              <div className="md:hidden w-full h-full flex items-center justify-center relative overflow-visible">
+                <HeroShowcase portfolioItems={portfolioItems} services={services} isMobile={true} />
+              </div>
 
-            {/* Mobile Showcase */}
-            <div className="lg:hidden col-span-1 w-full h-[280px] sm:h-[340px] relative flex items-center justify-center mt-6">
-              <HeroShowcase portfolioItems={portfolioItems} isMobile={true} />
+              {/* Tablet & Desktop Showcase (visible on screens >= 768px) */}
+              <div className="hidden md:block w-full h-full relative overflow-visible">
+                <HeroShowcase portfolioItems={portfolioItems} services={services} isMobile={false} />
+              </div>
             </div>
-          </div>
-        </div>
-
-        {/* Desktop Showcase */}
-        <div 
-          className="absolute hidden lg:flex items-center justify-center overflow-visible z-10 pointer-events-none"
-          style={{ width: "128vh", height: "72vh", right: "6vh", bottom: "6vh" }}
-        >
-          <div className="w-full h-full relative overflow-visible pointer-events-auto">
-            <HeroShowcase portfolioItems={portfolioItems} isMobile={false} />
           </div>
         </div>
 
