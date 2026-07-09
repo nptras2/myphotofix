@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import confetti from 'canvas-confetti';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Pagination, Autoplay } from 'swiper/modules';
@@ -589,23 +590,259 @@ function WhyChooseUs() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 items-stretch">
           {steps.map((step, idx) => (
             <div 
               key={idx}
-              className="glass-panel border border-white/5 p-6 rounded-[24px] flex flex-col gap-3 group hover:border-primaryAccent/25 hover:shadow-[0_8px_30px_rgba(255,106,0,0.04)] transition-all duration-350 bg-darkBg/25"
+              className="glass-panel border border-white/5 p-4 sm:p-6 rounded-[20px] sm:rounded-[24px] flex flex-col gap-2 group hover:border-primaryAccent/25 hover:shadow-[0_8px_30px_rgba(255,106,0,0.04)] transition-all duration-350 bg-darkBg/25"
             >
-              <span className="text-[28px] font-black text-primaryAccent/10 group-hover:text-primaryAccent/25 transition-colors font-mono">
+              <span className="text-[20px] sm:text-[28px] font-black text-primaryAccent/10 group-hover:text-primaryAccent/25 transition-colors font-mono leading-none">
                 0{idx + 1}
               </span>
-              <h3 className="text-sm font-extrabold text-white group-hover:text-primaryAccent transition-colors">
+              <h3 className="text-xs sm:text-sm font-extrabold text-white group-hover:text-primaryAccent transition-colors">
                 {step.title}
               </h3>
-              <p className="text-[11px] sm:text-xs text-textSecondary font-light leading-relaxed">
+              <p className="text-[10px] sm:text-xs text-textSecondary font-light leading-relaxed">
                 {step.desc}
               </p>
             </div>
           ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Sub-component: Quick Inquiry Form
+function QuickInquiryForm({ services = [] }) {
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [service, setService] = useState('');
+  const [imageFile, setImageFile] = useState(null);
+  const [compressedBase64, setCompressedBase64] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [successMsg, setSuccessMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    if (services.length > 0 && !service) {
+      setService(services[0].title);
+    } else if (!service) {
+      setService('General Inquiry');
+    }
+  }, [services, service]);
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setImageFile(file);
+    setUploading(true);
+
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = (event) => {
+      const img = new Image();
+      img.src = event.target.result;
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_WIDTH = 250;
+        const MAX_HEIGHT = 250;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > MAX_WIDTH) {
+            height *= MAX_WIDTH / width;
+            width = MAX_WIDTH;
+          }
+        } else {
+          if (height > MAX_HEIGHT) {
+            width *= MAX_HEIGHT / height;
+            height = MAX_HEIGHT;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.65);
+        setCompressedBase64(compressedDataUrl);
+        setUploading(false);
+      };
+    };
+  };
+
+  const handleFormSubmit = (e) => {
+    e.preventDefault();
+    if (!name.trim() || !phone.trim()) {
+      setErrorMsg("Please fill out Name and Phone fields.");
+      return;
+    }
+    setErrorMsg('');
+
+    const newInquiry = {
+      id: Date.now(),
+      name,
+      phone,
+      email: 'not-provided@myphotofix.in',
+      service,
+      message: 'Quick Home Inquiry with Image',
+      imageThumbnail: compressedBase64 || null,
+      date: new Date().toLocaleDateString('en-IN', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      }),
+      status: "Pending"
+    };
+
+    try {
+      const existing = localStorage.getItem('myphotofix_bookings');
+      const bookings = existing ? JSON.parse(existing) : [];
+      bookings.unshift(newInquiry);
+      localStorage.setItem('myphotofix_bookings', JSON.stringify(bookings));
+    } catch (err) {
+      console.warn("Storage quota limit reached.", err);
+    }
+
+    confetti({
+      particleCount: 50,
+      spread: 50,
+      origin: { y: 0.85 },
+      colors: ['#FF6A00', '#FF7B1A']
+    });
+
+    setSuccessMsg("Inquiry submitted! Opening WhatsApp...");
+
+    const textMsg = `Hello MyPhotoFix! I submitted a quick home inquiry:
+
+*Name:* ${name}
+*Phone:* ${phone}
+*Service:* ${service}
+*Note:* Image uploaded to local draft.`;
+
+    const waLink = `https://wa.me/919100920018?text=${encodeURIComponent(textMsg)}`;
+
+    setName('');
+    setPhone('');
+    setImageFile(null);
+    setCompressedBase64('');
+
+    setTimeout(() => {
+      setSuccessMsg('');
+      window.open(waLink, '_blank');
+    }, 1800);
+  };
+
+  return (
+    <section className="py-12 sm:py-16 bg-transparent border-t border-white/5 relative z-10">
+      <div className="w-full max-w-[550px] mx-auto px-6">
+        <div className="glass-panel border border-white/10 rounded-[28px] p-6 sm:p-8 bg-darkBg/40 backdrop-blur-xl relative shadow-glow-cyan text-left">
+          
+          <div className="flex flex-col gap-2 mb-6 text-center">
+            <span className="text-[9px] text-primaryAccent font-black uppercase tracking-[0.25em] px-3 py-1 border border-primaryAccent/15 bg-primaryAccent/5 rounded-full w-fit mx-auto font-mono">
+              Quick Inquiry
+            </span>
+            <h3 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight font-sans">
+              Instant Order Inquiry
+            </h3>
+            <p className="text-xs text-textSecondary font-light leading-relaxed max-w-sm mx-auto">
+              Fill in your contact details, upload your draft photo, and send directly to our WhatsApp chat.
+            </p>
+          </div>
+
+          <form onSubmit={handleFormSubmit} className="flex flex-col gap-4">
+            {errorMsg && (
+              <div className="text-[11px] text-red-400 bg-red-950/20 border border-red-500/15 px-3 py-2 rounded-xl flex items-center gap-1.5 font-medium">
+                <span>⚠️</span>
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
+            {successMsg && (
+              <div className="text-[11px] text-green-400 bg-green-950/20 border border-green-500/15 px-3 py-2 rounded-xl flex items-center gap-1.5 font-medium">
+                <span>✅</span>
+                <span>{successMsg}</span>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[10px] text-textSecondary uppercase tracking-wider font-bold">Your Name</label>
+                <input 
+                  type="text" 
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g. John Doe"
+                  className="w-full px-4 py-3 text-xs rounded-xl bg-white/[0.03] border border-white/10 text-white placeholder-white/20 focus:outline-none focus:border-primaryAccent focus:bg-white/[0.05] transition-all"
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[10px] text-textSecondary uppercase tracking-wider font-bold">WhatsApp Phone</label>
+                <input 
+                  type="text" 
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="e.g. +91 98765 43210"
+                  className="w-full px-4 py-3 text-xs rounded-xl bg-white/[0.03] border border-white/10 text-white placeholder-white/20 focus:outline-none focus:border-primaryAccent focus:bg-white/[0.05] transition-all"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[10px] text-textSecondary uppercase tracking-wider font-bold">Service Category</label>
+              <select
+                value={service}
+                onChange={(e) => setService(e.target.value)}
+                className="w-full px-4 py-3 text-xs rounded-xl bg-neutral-950 border border-white/10 text-white focus:outline-none focus:border-primaryAccent focus:bg-neutral-900 transition-all cursor-pointer"
+              >
+                {services.map((s, idx) => (
+                  <option key={idx} value={s.title}>{s.title}</option>
+                ))}
+                <option value="General Inquiry">General Inquiry</option>
+              </select>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[10px] text-textSecondary uppercase tracking-wider font-bold">Upload Photo (Optional)</label>
+              <div className="flex items-center gap-3">
+                <label className="flex-1 flex items-center justify-center gap-2 border border-dashed border-white/10 hover:border-primaryAccent/30 hover:bg-white/[0.02] rounded-xl px-4 py-3 text-[11px] text-textSecondary hover:text-white cursor-pointer transition-all">
+                  <svg className="w-4 h-4 text-primaryAccent shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                  </svg>
+                  <span>{imageFile ? imageFile.name.substring(0, 18) + '...' : 'Choose Image'}</span>
+                  <input 
+                    type="file" 
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    className="hidden"
+                  />
+                </label>
+                {compressedBase64 && (
+                  <div className="w-10 h-10 rounded-xl overflow-hidden border border-white/10 shrink-0 relative bg-neutral-950">
+                    <img src={compressedBase64} alt="Upload draft" className="w-full h-full object-cover" />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={uploading}
+              className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-primaryAccent to-glowAccent text-darkBg font-black py-3.5 px-6 rounded-xl text-xs tracking-wider uppercase shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <span>{uploading ? 'Processing...' : 'Send WhatsApp Message'}</span>
+              <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.513 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.5-5.739-1.446L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.965C16.528 2.023 14.072 1.01 11.993 1.01 6.559 1.01 2.135 5.378 2.131 10.806c-.001 1.694.446 3.348 1.296 4.793L2.4 19.98l4.247-1.113z"/>
+              </svg>
+            </button>
+          </form>
+
         </div>
       </div>
     </section>
@@ -937,6 +1174,9 @@ export default function Home({ onOpenOrder, portfolioItems = [], services = [], 
 
       {/* Why Choose Us timeline */}
       <WhyChooseUs />
+
+      {/* Quick Inquiry Form */}
+      <QuickInquiryForm services={services} />
 
       {/* Testimonials */}
       <Testimonials testimonials={testimonials} />

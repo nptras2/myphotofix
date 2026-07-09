@@ -1,10 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MessageCircle, Mail, MapPin, Clock } from 'lucide-react';
 import { contactDetails } from '../data/initialData';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const [openSection, setOpenSection] = useState(null); // 'links', 'services', 'contact', or null
+
+  const toggleSection = (sectionName) => {
+    setOpenSection(openSection === sectionName ? null : sectionName);
+  };
 
 
 
@@ -89,67 +94,97 @@ export default function Footer() {
         </div>
 
         {/* Quick Links */}
-        <div>
-          <h4 className="text-white font-bold text-sm tracking-wider uppercase mb-5">Quick Links</h4>
-          <ul className="flex flex-col gap-3">
-            {[
-              { name: "Home", path: "/" },
-              { name: "Services", path: "/services" },
-              { name: "Pricing", path: "/pricing" },
-              { name: "Before & After", path: "/before-after" },
-              { name: "About", path: "/about" },
-              { name: "Contact", path: "/contact" }
-            ].map((link, idx) => (
-              <li key={idx}>
-                <Link
-                  to={link.path}
-                  className="text-xs text-textSecondary hover:text-primaryAccent transition-colors font-medium"
-                >
-                  {link.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <div className="flex flex-col gap-1 lg:gap-0">
+          <button 
+            onClick={() => toggleSection('links')}
+            className="flex items-center justify-between w-full lg:w-auto text-left py-2.5 lg:py-0 border-b border-white/5 lg:border-none focus:outline-none group/btn cursor-pointer"
+          >
+            <h4 className="text-white font-bold text-sm tracking-wider uppercase lg:mb-5">Quick Links</h4>
+            <svg className={`w-4 h-4 text-primaryAccent transition-transform lg:hidden ${openSection === 'links' ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div className={`overflow-hidden transition-all duration-300 lg:h-auto lg:opacity-100 ${openSection === 'links' ? 'max-h-52 opacity-100 mt-3' : 'max-h-0 opacity-0 lg:max-h-none'} lg:max-h-none lg:mt-0`}>
+            <ul className="flex flex-col gap-3 py-1 lg:py-0">
+              {[
+                { name: "Home", path: "/" },
+                { name: "Services", path: "/services" },
+                { name: "Pricing", path: "/pricing" },
+                { name: "Before & After", path: "/before-after" },
+                { name: "About", path: "/about" },
+                { name: "Contact", path: "/contact" }
+              ].map((link, idx) => (
+                <li key={idx}>
+                  <Link
+                    to={link.path}
+                    className="text-xs text-textSecondary hover:text-primaryAccent transition-colors font-medium"
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         {/* Services List */}
-        <div>
-          <h4 className="text-white font-bold text-sm tracking-wider uppercase mb-5">Core Services</h4>
-          <ul className="flex flex-col gap-3">
-            {[
-              { name: "Background Removal", path: "/services/background-remove" },
-              { name: "Photo Restoration", path: "/services/photo-restoration" },
-              { name: "Family Photo Editing", path: "/services/family-edit" },
-              { name: "Product Advertisement", path: "/services/product-ads" },
-              { name: "Photo Retouching", path: "/services/photo-retouching" }
-            ].map((srv, idx) => (
-              <li key={idx}>
-                <Link
-                  to={srv.path}
-                  className="text-xs text-textSecondary hover:text-primaryAccent transition-colors font-medium"
-                >
-                  {srv.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <div className="flex flex-col gap-1 lg:gap-0">
+          <button 
+            onClick={() => toggleSection('services')}
+            className="flex items-center justify-between w-full lg:w-auto text-left py-2.5 lg:py-0 border-b border-white/5 lg:border-none focus:outline-none group/btn cursor-pointer"
+          >
+            <h4 className="text-white font-bold text-sm tracking-wider uppercase lg:mb-5">Core Services</h4>
+            <svg className={`w-4 h-4 text-primaryAccent transition-transform lg:hidden ${openSection === 'services' ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div className={`overflow-hidden transition-all duration-300 lg:h-auto lg:opacity-100 ${openSection === 'services' ? 'max-h-52 opacity-100 mt-3' : 'max-h-0 opacity-0 lg:max-h-none'} lg:max-h-none lg:mt-0`}>
+            <ul className="flex flex-col gap-3 py-1 lg:py-0">
+              {[
+                { name: "Background Removal", path: "/services/background-remove" },
+                { name: "Photo Restoration", path: "/services/photo-restoration" },
+                { name: "Family Photo Editing", path: "/services/family-edit" },
+                { name: "Product Advertisement", path: "/services/product-ads" },
+                { name: "Photo Retouching", path: "/services/photo-retouching" }
+              ].map((srv, idx) => (
+                <li key={idx}>
+                  <Link
+                    to={srv.path}
+                    className="text-xs text-textSecondary hover:text-primaryAccent transition-colors font-medium"
+                  >
+                    {srv.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         {/* Contact info */}
-        <div className="flex flex-col gap-4">
-          <h4 className="text-white font-bold text-sm tracking-wider uppercase mb-1">Get In Touch</h4>
-          <div className="flex flex-col gap-3 text-xs text-textSecondary">
-            <div className="flex items-start gap-2.5">
-              <Mail size={15} className="text-primaryAccent shrink-0 mt-0.5" />
-              <span>{contactDetails.emailAddress}</span>
-            </div>
-            <div className="flex items-start gap-2.5">
-              <MapPin size={15} className="text-primaryAccent shrink-0 mt-0.5" />
-              <span>{contactDetails.officeLocation}</span>
-            </div>
-            <div className="flex items-start gap-2.5">
-              <Clock size={15} className="text-primaryAccent shrink-0 mt-0.5" />
-              <span>{contactDetails.businessHours}</span>
+        <div className="flex flex-col gap-1 lg:gap-4">
+          <button 
+            onClick={() => toggleSection('contact')}
+            className="flex items-center justify-between w-full lg:w-auto text-left py-2.5 lg:py-0 border-b border-white/5 lg:border-none focus:outline-none group/btn cursor-pointer"
+          >
+            <h4 className="text-white font-bold text-sm tracking-wider uppercase lg:mb-1">Get In Touch</h4>
+            <svg className={`w-4 h-4 text-primaryAccent transition-transform lg:hidden ${openSection === 'contact' ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div className={`overflow-hidden transition-all duration-300 lg:h-auto lg:opacity-100 ${openSection === 'contact' ? 'max-h-52 opacity-100 mt-3' : 'max-h-0 opacity-0 lg:max-h-none'} lg:max-h-none lg:mt-0`}>
+            <div className="flex flex-col gap-3 text-xs text-textSecondary py-1 lg:py-0">
+              <div className="flex items-start gap-2.5">
+                <Mail size={15} className="text-primaryAccent shrink-0 mt-0.5" />
+                <span>{contactDetails.emailAddress}</span>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <MapPin size={15} className="text-primaryAccent shrink-0 mt-0.5" />
+                <span>{contactDetails.officeLocation}</span>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <Clock size={15} className="text-primaryAccent shrink-0 mt-0.5" />
+                <span>{contactDetails.businessHours}</span>
+              </div>
             </div>
           </div>
         </div>

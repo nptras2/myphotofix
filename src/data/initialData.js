@@ -19,7 +19,7 @@ export const initialPricing = [
       "One page of document formatting/typing",
       "One premium social media banner/post",
       "Express 24-hour digital delivery",
-      "Unlimited revisions via direct WhatsApp"
+      "Revisions via direct WhatsApp"
     ],
     whatsappLink: "Flat Rate Offer"
   }
@@ -38,7 +38,7 @@ export const initialFaq = [
   },
   {
     q: "How many revisions are included?",
-    a: "We offer unlimited revisions. We will work with you until you are 100% satisfied with the preview of your edited file."
+    a: "We offer revisions to meet your needs. We will work with you until you are satisfied with the preview of your edited file."
   },
   {
     q: "How do I send photos?",

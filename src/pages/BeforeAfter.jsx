@@ -85,21 +85,27 @@ export default function BeforeAfter({ portfolioItems = [], services = [] }) {
           </p>
         </div>
 
-        {/* Categories Tab Filters */}
-        <div className="flex flex-wrap justify-center gap-2 max-w-4xl mx-auto mb-4">
-          {categories.map((cat, idx) => (
-            <button
-              key={idx}
-              onClick={() => setActiveCategory(cat.id)}
-              className={`px-5 py-2.5 rounded-full text-[10px] font-black uppercase tracking-wider transition-all border cursor-pointer ${
-                activeCategory === cat.id
-                  ? "bg-gradient-to-r from-primaryAccent to-glowAccent text-darkBg border-transparent shadow-glow-cyan"
-                  : "bg-white/5 border-white/5 text-textSecondary hover:border-primaryAccent/30 hover:text-white"
-              }`}
+        {/* Compact Category Selector */}
+        <div className="flex justify-center max-w-md mx-auto w-full mb-6 z-30 relative px-4">
+          <div className="w-full relative">
+            <select
+              value={activeCategory}
+              onChange={(e) => setActiveCategory(e.target.value)}
+              className="w-full px-5 py-4 rounded-2xl bg-darkSecondary/80 border border-white/10 text-white text-xs font-bold uppercase tracking-wider focus:outline-none focus:border-primaryAccent appearance-none cursor-pointer shadow-lg backdrop-blur-xl font-mono"
             >
-              {cat.name}
-            </button>
-          ))}
+              {categories.map((cat, idx) => (
+                <option key={idx} value={cat.id} className="bg-neutral-900 text-white font-sans py-2">
+                  {cat.name.toUpperCase()}
+                </option>
+              ))}
+            </select>
+            {/* Custom arrow icon */}
+            <div className="absolute inset-y-0 right-5 flex items-center pointer-events-none text-primaryAccent">
+              <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20">
+                <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
+              </svg>
+            </div>
+          </div>
         </div>
 
         {/* Gallery Grid */}

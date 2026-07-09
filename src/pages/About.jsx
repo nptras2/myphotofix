@@ -40,7 +40,7 @@ export default function About({ onOpenOrder }) {
       icon: <Sparkles size={20} className="text-primaryAccent" />
     },
     {
-      title: "Unlimited Creativity",
+      title: "Versatile Creativity",
       desc: "From old photograph colorizations to modern ATS resume designs, we blend tools and style seamlessly.",
       icon: <Layers size={20} className="text-primaryAccent" />
     },
@@ -51,12 +51,6 @@ export default function About({ onOpenOrder }) {
     }
   ];
 
-  const stats = [
-    { value: "1000+", label: "Projects Completed" },
-    { value: "500+", label: "Happy Clients" },
-    { value: "24/7", label: "Client Support" },
-    { value: "100%", label: "Passion Driven" }
-  ];
 
   const timelineSteps = [
     { title: "Client Shares Requirement", desc: "Send your files and design requirements to us via WhatsApp.", icon: <Send size={16} /> },
@@ -320,21 +314,7 @@ export default function About({ onOpenOrder }) {
         </div>
       </section>
 
-      {/* 5. METRIC STATS */}
-      <section className="py-12 sm:py-16 bg-darkSecondary/10 relative z-10 border-b border-white/5">
-        <div className="w-full max-w-[1280px] mx-auto px-6 grid grid-cols-2 lg:grid-cols-4 gap-8">
-          {stats.map((stat, idx) => (
-            <div key={idx} className="flex flex-col items-center text-center">
-              <span className="text-3xl sm:text-4xl md:text-5xl font-black text-primaryAccent tracking-tight font-sans">
-                {stat.value}
-              </span>
-              <span className="text-[10px] text-textSecondary uppercase tracking-widest font-mono mt-1">
-                {stat.label}
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
+
 
       {/* 6. ABOUT CTA BANNER */}
       <section className="py-16 sm:py-24 relative overflow-hidden z-10 bg-gradient-to-b from-darkBg to-neutral-950">
