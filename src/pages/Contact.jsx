@@ -119,8 +119,16 @@ function FAQSection({ faqs = [] }) {
 
 export default function Contact({ onOpenOrder, faqs = [] }) {
   const [name, setName] = useState('');
+  const [countryCode, setCountryCode] = useState('+91');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
+
+  const handlePhoneChange = (e) => {
+    const value = e.target.value.replace(/\D/g, ''); // numeric only
+    if (value.length <= 10) {
+      setPhone(value);
+    }
+  };
   const [service, setService] = useState('Background Removal');
   const [message, setMessage] = useState('');
   const [imageFile, setImageFile] = useState(null);
@@ -201,14 +209,19 @@ export default function Contact({ onOpenOrder, faqs = [] }) {
       setErrorMsg("Please fill out Name, Phone, and Email fields.");
       return;
     }
+    if (phone.length !== 10) {
+      setErrorMsg("Please enter a valid 10-digit WhatsApp number.");
+      return;
+    }
 
     setErrorMsg('');
+    const fullPhone = `${countryCode} ${phone}`;
 
     // Save to localStorage
     const newInquiry = {
       id: Date.now(),
       name,
-      phone,
+      phone: fullPhone,
       email,
       service,
       message,
@@ -244,7 +257,7 @@ export default function Contact({ onOpenOrder, faqs = [] }) {
     const textMsg = `Hello MyPhotoFix! I submitted a contact inquiry:
 
 *Name:* ${name}
-*Phone:* ${phone}
+*Phone:* ${fullPhone}
 *Email:* ${email}
 *Service Required:* ${service}
 *Message:* ${message || 'No details.'}`;
@@ -407,14 +420,28 @@ export default function Contact({ onOpenOrder, faqs = [] }) {
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <label className="text-xs font-semibold text-textSecondary uppercase tracking-wider">WhatsApp Phone *</label>
-                    <input
-                      type="tel"
-                      required
-                      placeholder="e.g. +91 98765 43210"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      className="bg-darkSecondary/50 border border-white/10 hover:border-primaryAccent/30 focus:border-primaryAccent focus:shadow-glow-cyan rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition-all"
-                    />
+                    <div className="flex gap-2">
+                      <select
+                        value={countryCode}
+                        onChange={(e) => setCountryCode(e.target.value)}
+                        className="bg-darkSecondary/50 border border-white/10 hover:border-primaryAccent/30 focus:border-primaryAccent focus:shadow-glow-cyan rounded-xl px-2.5 py-3 text-sm text-white focus:outline-none transition-all cursor-pointer font-semibold w-[90px]"
+                      >
+                        <option value="+91" className="bg-neutral-900 text-white font-sans">+91 (IN)</option>
+                        <option value="+1" className="bg-neutral-900 text-white font-sans">+1 (US)</option>
+                        <option value="+44" className="bg-neutral-900 text-white font-sans">+44 (UK)</option>
+                        <option value="+971" className="bg-neutral-900 text-white font-sans">+971 (AE)</option>
+                        <option value="+61" className="bg-neutral-900 text-white font-sans">+61 (AU)</option>
+                        <option value="+966" className="bg-neutral-900 text-white font-sans">+966 (SA)</option>
+                      </select>
+                      <input
+                        type="tel"
+                        required
+                        placeholder="10-digit number"
+                        value={phone}
+                        onChange={handlePhoneChange}
+                        className="flex-1 bg-darkSecondary/50 border border-white/10 hover:border-primaryAccent/30 focus:border-primaryAccent focus:shadow-glow-cyan rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition-all"
+                      />
+                    </div>
                   </div>
                 </div>
 

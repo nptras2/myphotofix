@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MessageCircle, Mail, MapPin, Clock } from 'lucide-react';
+import { MessageCircle, Mail, Phone } from 'lucide-react';
 import { contactDetails } from '../data/initialData';
 
 export default function Footer() {
@@ -178,12 +178,8 @@ export default function Footer() {
                 <span>{contactDetails.emailAddress}</span>
               </div>
               <div className="flex items-start gap-2.5">
-                <MapPin size={15} className="text-primaryAccent shrink-0 mt-0.5" />
-                <span>{contactDetails.officeLocation}</span>
-              </div>
-              <div className="flex items-start gap-2.5">
-                <Clock size={15} className="text-primaryAccent shrink-0 mt-0.5" />
-                <span>{contactDetails.businessHours}</span>
+                <Phone size={15} className="text-primaryAccent shrink-0 mt-0.5" />
+                <span>{contactDetails.whatsappFormatted}</span>
               </div>
             </div>
           </div>

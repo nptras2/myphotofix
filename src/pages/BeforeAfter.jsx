@@ -61,7 +61,7 @@ export default function BeforeAfter({ portfolioItems = [], services = [] }) {
   return (
     <section 
       id="before-after" 
-      className="py-24 sm:py-32 bg-darkBg relative overflow-hidden"
+      className="pt-6 pb-20 sm:pt-10 sm:pb-28 bg-darkBg relative overflow-hidden"
     >
       {/* Background CSS Grid Pattern */}
       <div className="absolute inset-0 z-0 pointer-events-none opacity-40 css-grid-bg" />

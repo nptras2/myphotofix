@@ -616,8 +616,16 @@ function WhyChooseUs() {
 // Sub-component: Quick Inquiry Form
 function QuickInquiryForm({ services = [] }) {
   const [name, setName] = useState('');
+  const [countryCode, setCountryCode] = useState('+91');
   const [phone, setPhone] = useState('');
   const [service, setService] = useState('');
+
+  const handlePhoneChange = (e) => {
+    const value = e.target.value.replace(/\D/g, ''); // numeric only
+    if (value.length <= 10) {
+      setPhone(value);
+    }
+  };
   const [imageFile, setImageFile] = useState(null);
   const [compressedBase64, setCompressedBase64] = useState('');
   const [uploading, setUploading] = useState(false);
@@ -681,12 +689,18 @@ function QuickInquiryForm({ services = [] }) {
       setErrorMsg("Please fill out Name and Phone fields.");
       return;
     }
+    if (phone.length !== 10) {
+      setErrorMsg("Please enter a valid 10-digit phone number.");
+      return;
+    }
     setErrorMsg('');
+
+    const fullPhone = `${countryCode} ${phone}`;
 
     const newInquiry = {
       id: Date.now(),
       name,
-      phone,
+      phone: fullPhone,
       email: 'not-provided@myphotofix.in',
       service,
       message: 'Quick Home Inquiry with Image',
@@ -722,7 +736,7 @@ function QuickInquiryForm({ services = [] }) {
     const textMsg = `Hello MyPhotoFix! I submitted a quick home inquiry:
 
 *Name:* ${name}
-*Phone:* ${phone}
+*Phone:* ${fullPhone}
 *Service:* ${service}
 *Note:* Image uploaded to local draft.`;
 
@@ -784,13 +798,28 @@ function QuickInquiryForm({ services = [] }) {
               </div>
               <div className="flex flex-col gap-1.5">
                 <label className="text-[10px] text-textSecondary uppercase tracking-wider font-bold">WhatsApp Phone</label>
-                <input 
-                  type="text" 
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="e.g. +91 98765 43210"
-                  className="w-full px-4 py-3 text-xs rounded-xl bg-white/[0.03] border border-white/10 text-white placeholder-white/20 focus:outline-none focus:border-primaryAccent focus:bg-white/[0.05] transition-all"
-                />
+                <div className="flex gap-2">
+                  <select
+                    value={countryCode}
+                    onChange={(e) => setCountryCode(e.target.value)}
+                    className="bg-neutral-950 border border-white/10 text-white text-xs rounded-xl px-2.5 py-3 focus:outline-none focus:border-primaryAccent transition-all cursor-pointer font-bold w-[80px]"
+                  >
+                    <option value="+91" className="bg-neutral-900 text-white font-sans">+91</option>
+                    <option value="+1" className="bg-neutral-900 text-white font-sans">+1</option>
+                    <option value="+44" className="bg-neutral-900 text-white font-sans">+44</option>
+                    <option value="+971" className="bg-neutral-900 text-white font-sans">+971</option>
+                    <option value="+61" className="bg-neutral-900 text-white font-sans">+61</option>
+                    <option value="+966" className="bg-neutral-900 text-white font-sans">+966</option>
+                  </select>
+                  <input 
+                    type="tel" 
+                    required
+                    placeholder="10-digit number"
+                    value={phone}
+                    onChange={handlePhoneChange}
+                    className="flex-1 px-4 py-3 text-xs rounded-xl bg-white/[0.03] border border-white/10 text-white placeholder-white/20 focus:outline-none focus:border-primaryAccent focus:bg-white/[0.05] transition-all"
+                  />
+                </div>
               </div>
             </div>
 
