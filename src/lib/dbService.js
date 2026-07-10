@@ -14,6 +14,8 @@ export async function getPortfolioItems() {
         .order('id', { ascending: false });
         
       if (!error && data && data.length > 0) {
+        // Cache the freshly loaded Supabase data
+        localStorage.setItem('myphotofix_portfolio_cache', JSON.stringify(data));
         return data;
       }
       console.warn("Supabase portfolio read returned empty or errored, falling back to local.", error);
@@ -22,7 +24,11 @@ export async function getPortfolioItems() {
     }
   }
 
-  // Fallback
+  // Fallback - Try Cache first, then try the local fallback item list
+  const cached = localStorage.getItem('myphotofix_portfolio_cache');
+  if (cached) {
+    return JSON.parse(cached);
+  }
   const saved = localStorage.getItem('myphotofix_portfolio');
   if (saved) {
     return JSON.parse(saved);
@@ -45,6 +51,11 @@ export async function addPortfolioItem(item) {
     if (error) {
       throw new Error(`Supabase Error: ${error.message} (Code: ${error.code})`);
     }
+    // Update local cache if available
+    const cached = localStorage.getItem('myphotofix_portfolio_cache');
+    const items = cached ? JSON.parse(cached) : [];
+    items.unshift(newItem);
+    localStorage.setItem('myphotofix_portfolio_cache', JSON.stringify(items));
     return newItem;
   }
 
@@ -65,6 +76,12 @@ export async function deletePortfolioItem(id) {
       .eq('id', id);
     if (error) {
       throw new Error(`Supabase Error: ${error.message} (Code: ${error.code})`);
+    }
+    // Update local cache
+    const cached = localStorage.getItem('myphotofix_portfolio_cache');
+    if (cached) {
+      const items = JSON.parse(cached).filter(item => item.id !== id);
+      localStorage.setItem('myphotofix_portfolio_cache', JSON.stringify(items));
     }
     return true;
   }
@@ -87,6 +104,8 @@ export async function getServices() {
         .select('*');
         
       if (!error && data && data.length > 0) {
+        // Cache the freshly loaded Supabase services list
+        localStorage.setItem('myphotofix_services_cache', JSON.stringify(data));
         return data;
       }
     } catch (e) {
@@ -94,6 +113,11 @@ export async function getServices() {
     }
   }
 
+  // Fallback - Try Cache first, then try the local fallback item list
+  const cached = localStorage.getItem('myphotofix_services_cache');
+  if (cached) {
+    return JSON.parse(cached);
+  }
   const saved = localStorage.getItem('myphotofix_services');
   if (saved) {
     return JSON.parse(saved);
@@ -116,6 +140,11 @@ export async function addService(service) {
     if (error) {
       throw new Error(`Supabase Error: ${error.message} (Code: ${error.code})`);
     }
+    // Update local cache
+    const cached = localStorage.getItem('myphotofix_services_cache');
+    const items = cached ? JSON.parse(cached) : [];
+    items.push(newService);
+    localStorage.setItem('myphotofix_services_cache', JSON.stringify(items));
     return newService;
   }
 
@@ -136,6 +165,12 @@ export async function updateService(service) {
       .eq('id', service.id);
     if (error) {
       throw new Error(`Supabase Error: ${error.message} (Code: ${error.code})`);
+    }
+    // Update local cache
+    const cached = localStorage.getItem('myphotofix_services_cache');
+    if (cached) {
+      const items = JSON.parse(cached).map(item => item.id === service.id ? service : item);
+      localStorage.setItem('myphotofix_services_cache', JSON.stringify(items));
     }
     return service;
   }
@@ -159,6 +194,12 @@ export async function deleteService(id) {
     if (error) {
       throw new Error(`Supabase Error: ${error.message} (Code: ${error.code})`);
     }
+    // Update local cache
+    const cached = localStorage.getItem('myphotofix_services_cache');
+    if (cached) {
+      const items = JSON.parse(cached).filter(item => item.id !== id);
+      localStorage.setItem('myphotofix_services_cache', JSON.stringify(items));
+    }
     return true;
   }
 
@@ -181,6 +222,8 @@ export async function getPricingPackages() {
         .order('id', { ascending: true });
         
       if (!error && data && data.length > 0) {
+        // Cache the pricing packages
+        localStorage.setItem('myphotofix_pricing_cache', JSON.stringify(data));
         return data;
       }
     } catch (e) {
@@ -188,6 +231,11 @@ export async function getPricingPackages() {
     }
   }
 
+  // Fallback
+  const cached = localStorage.getItem('myphotofix_pricing_cache');
+  if (cached) {
+    return JSON.parse(cached);
+  }
   const saved = localStorage.getItem('myphotofix_pricing');
   if (saved) {
     return JSON.parse(saved);
@@ -206,6 +254,8 @@ export async function getTestimonials() {
         .order('id', { ascending: true });
         
       if (!error && data && data.length > 0) {
+        // Cache the testimonials
+        localStorage.setItem('myphotofix_testimonials_cache', JSON.stringify(data));
         return data;
       }
     } catch (e) {
@@ -213,6 +263,11 @@ export async function getTestimonials() {
     }
   }
 
+  // Fallback
+  const cached = localStorage.getItem('myphotofix_testimonials_cache');
+  if (cached) {
+    return JSON.parse(cached);
+  }
   const saved = localStorage.getItem('myphotofix_testimonials');
   if (saved) {
     return JSON.parse(saved);

@@ -266,10 +266,10 @@ html, body, #root {
 /* Orbit Showcase Animations and Wrapper styles */
 @keyframes orbit-keyframe {
   from {
-    transform: translate(-50%, -50%) rotate(0deg) translateX(var(--radius)) rotate(0deg);
+    transform: translate(-50%, -50%) rotate(var(--start-angle, 0deg)) translateX(var(--radius)) rotate(calc(-1 * var(--start-angle, 0deg)));
   }
   to {
-    transform: translate(-50%, -50%) rotate(360deg) translateX(var(--radius)) rotate(-360deg);
+    transform: translate(-50%, -50%) rotate(calc(var(--start-angle, 0deg) + 360deg)) translateX(var(--radius)) rotate(calc(-1 * (var(--start-angle, 0deg) + 360deg)));
   }
 }
 

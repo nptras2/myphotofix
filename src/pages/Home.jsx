@@ -141,7 +141,7 @@ function HeroShowcase({ portfolioItems = [], services = [], isMobile = false }) 
               key={idx}
               className={isMobile ? "orbit-card-wrapper-mobile" : "orbit-card-wrapper-desktop"}
               style={{
-                animationDelay: `-${idx * (32 / cards.length)}s`,
+                '--start-angle': `${(360 / cards.length) * idx}deg`,
                 animationPlayState: isPaused ? 'paused' : 'running',
                 zIndex: card.zIndex
               }}

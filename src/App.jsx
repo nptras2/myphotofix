@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 
 // Data imports
-import { initialFaq } from './data/initialData';
+import { initialFaq, initialPortfolio, initialServices, initialPricing, initialTestimonials } from './data/initialData';
 
 // Component imports
 import { getPortfolioItems, getServices, getPricingPackages, getTestimonials } from './lib/dbService';
@@ -52,11 +52,25 @@ const preloadImages = (urls) => {
 
 export default function App() {
   // Global States loaded from LocalStorage or Defaults
-  const [portfolioItems, setPortfolioItems] = useState([]);
-  const [services, setServices] = useState([]);
-  const [pricingPackages, setPricingPackages] = useState([]);
-  const [testimonials, setTestimonials] = useState([]);
-  const [appLoading, setAppLoading] = useState(true);
+  const [portfolioItems, setPortfolioItems] = useState(() => {
+    const cached = localStorage.getItem('myphotofix_portfolio_cache');
+    return cached ? JSON.parse(cached) : initialPortfolio;
+  });
+  const [services, setServices] = useState(() => {
+    const cached = localStorage.getItem('myphotofix_services_cache');
+    return cached ? JSON.parse(cached) : initialServices;
+  });
+  const [pricingPackages, setPricingPackages] = useState(() => {
+    const cached = localStorage.getItem('myphotofix_pricing_cache');
+    return cached ? JSON.parse(cached) : initialPricing;
+  });
+  const [testimonials, setTestimonials] = useState(() => {
+    const cached = localStorage.getItem('myphotofix_testimonials_cache');
+    return cached ? JSON.parse(cached) : initialTestimonials;
+  });
+  const [appLoading, setAppLoading] = useState(() => {
+    return !localStorage.getItem('myphotofix_portfolio_cache');
+  });
 
   // Lightbox modal control (for RecentWork clicks)
   const [lightboxProject, setLightboxProject] = useState(null);
